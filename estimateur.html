@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimateur · App Sur Mesure</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f;--s1:#0c1018;--s2:#111622;--s3:#16202f;
+  --border:#1b2840;--c-cyan:#00d4ff;--c-violet:#7c3aed;
+  --c-green:#10b981;--c-amber:#f59e0b;--c-rose:#f43f5e;
+  --text:#dde6f5;--muted:#4d6585;--muted2:#8aa0be;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.65;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 90% 45% at 15% -5%,rgba(0,212,255,.055) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 105%,rgba(124,58,237,.06) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 30% at 50% 60%,rgba(16,185,129,.025) 0%,transparent 60%);}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+header{padding:52px 0 36px;text-align:center}
+.live-badge{display:inline-flex;align-items:center;gap:9px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.18);border-radius:100px;padding:7px 18px;font-size:11.5px;font-weight:600;letter-spacing:.07em;color:var(--c-cyan);text-transform:uppercase;margin-bottom:22px}
+.dot-pulse{width:7px;height:7px;border-radius:50%;background:var(--c-cyan);animation:dpulse 1.8s infinite;flex-shrink:0}
+@keyframes dpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,212,255,.5)}50%{opacity:.6;box-shadow:0 0 0 5px rgba(0,212,255,0)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(30px,5.5vw,50px);font-weight:900;line-height:1.06;letter-spacing:-.025em;margin-bottom:18px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--c-cyan),#5bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{color:var(--muted2);font-size:15.5px;max-width:580px;margin:0 auto;line-height:1.7}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:30px;margin-bottom:18px;position:relative;overflow:hidden;transition:border-color .3s}
+.card-shine{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.3),transparent);opacity:0;transition:opacity .35s}
+.card:hover{border-color:rgba(0,212,255,.18)}.card:hover .card-shine{opacity:1}
+.c-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.stepn{min-width:26px;height:26px;border-radius:50%;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.28);color:var(--c-cyan);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif}
+.rhint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400;font-family:'Plus Jakarta Sans',sans-serif}
+textarea{width:100%;min-height:110px;resize:vertical;background:var(--s2);border:1px solid var(--border);border-radius:13px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:14px 16px;outline:none;transition:border-color .25s,box-shadow .25s}
+textarea:focus{border-color:var(--c-cyan);box-shadow:0 0 0 3px rgba(0,212,255,.07)}
+textarea::placeholder{color:var(--muted)}
+.btn-gen{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;width:100%;background:linear-gradient(135deg,rgba(0,212,255,.12),rgba(124,58,237,.14));border:1px solid rgba(0,212,255,.35);border-radius:13px;padding:14px 24px;color:var(--c-cyan);font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .25s;letter-spacing:.025em}
+.btn-gen:hover{background:linear-gradient(135deg,rgba(0,212,255,.2),rgba(124,58,237,.22));transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,255,.12)}
+.slbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 11px;display:flex;align-items:center;gap:8px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:9px}
+.feat-item{background:var(--s2);border:1px solid var(--border);border-radius:13px;padding:12px 14px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:3px;position:relative;user-select:none}
+.feat-item:hover{border-color:rgba(0,212,255,.22);background:rgba(0,212,255,.03)}
+.feat-item.sel{border-color:var(--c-cyan);background:rgba(0,212,255,.07);box-shadow:0 0 0 1px rgba(0,212,255,.12)}
+.feat-item.sel::after{content:'✓';position:absolute;top:9px;right:11px;color:var(--c-cyan);font-size:12px;font-weight:800}
+.feat-name{font-size:13px;font-weight:500;padding-right:18px}
+.feat-price{font-size:12px;color:var(--c-cyan);font-weight:600}
+.comp-row{display:flex;gap:10px;flex-wrap:wrap}
+.comp-btn{flex:1;min-width:90px;padding:13px 10px;border-radius:13px;background:var(--s2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .2s;text-align:center}
+.comp-btn .extra{font-size:11px;opacity:.6;margin-top:3px;font-weight:400;font-family:'Plus Jakarta Sans',sans-serif}
+.comp-btn:hover{border-color:rgba(255,255,255,.15)}
+.comp-btn.act.simple{border-color:var(--c-green);background:rgba(16,185,129,.1);color:var(--c-green)}
+.comp-btn.act.moyenne{border-color:var(--c-amber);background:rgba(245,158,11,.1);color:var(--c-amber)}
+.comp-btn.act.avancee{border-color:var(--c-rose);background:rgba(244,63,94,.1);color:var(--c-rose)}
+.div{border:none;border-top:1px solid var(--border);margin:24px 0}
+
+/* PROMPT PANEL */
+.prompt-panel{background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.2);border-radius:18px;padding:22px;margin-top:16px;animation:fadeUp .35s ease}
+.prompt-panel-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--c-cyan);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.prompt-panel-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.prompt-ta{width:100%;min-height:220px;padding:14px 16px;border-radius:12px;border:1px solid rgba(0,212,255,.15);background:rgba(0,0,0,.45);color:#a8c0d8;font-family:'Courier New',monospace;font-size:12px;resize:vertical;outline:none;line-height:1.7;transition:border-color .2s}
+.prompt-ta:focus{border-color:rgba(0,212,255,.3)}
+.prompt-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.btn-copy{padding:9px 18px;border-radius:9px;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.08);color:var(--c-cyan);font-size:12.5px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;transition:all .2s}
+.btn-copy:hover{background:rgba(0,212,255,.18)}
+.btn-open{padding:9px 18px;border-radius:9px;border:none;background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;font-size:12.5px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;box-shadow:0 4px 14px rgba(0,212,255,.2);transition:all .2s}
+.btn-open:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,212,255,.3)}
+.btn-gpt{padding:9px 18px;border-radius:9px;border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.08);color:var(--c-green);font-size:12.5px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;transition:all .2s}
+.btn-gpt:hover{background:rgba(16,185,129,.18)}
+
+/* RESULTS */
+.results{display:none;animation:fadeUp .45s ease}.results.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.price-bar{background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(124,58,237,.07));border:1px solid rgba(0,212,255,.22);border-radius:22px;padding:28px 34px;display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin-bottom:22px}
+.price-main .amt{font-family:'Syne',sans-serif;font-size:clamp(44px,8vw,68px);font-weight:900;color:var(--c-cyan);line-height:1;letter-spacing:-.03em}
+.price-main .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.price-stats{display:flex;gap:24px;flex-wrap:wrap;margin-left:auto}
+.pstat{text-align:center}
+.pstat .v{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--text)}
+.pstat .l{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.sel-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px}
+.sel-tag{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.18);border-radius:8px;padding:4px 11px;font-size:12px;color:var(--c-cyan)}
+.monetize-toggle{background:linear-gradient(135deg,rgba(245,158,11,.07),rgba(244,63,94,.05));border:1px solid rgba(245,158,11,.25);border-radius:18px;padding:20px 24px;margin-bottom:22px;cursor:pointer;transition:all .25s;user-select:none}
+.monetize-toggle:hover{border-color:rgba(245,158,11,.4)}
+.mt-row{display:flex;align-items:center;gap:16px}
+.mt-icon{width:44px;height:44px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mt-text .mt-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--c-amber)}
+.mt-text .mt-sub{font-size:13px;color:var(--muted2);margin-top:2px}
+.mt-switch{margin-left:auto;width:46px;height:26px;background:var(--border);border-radius:100px;position:relative;transition:background .25s;flex-shrink:0}
+.mt-switch::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .25s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.monetize-toggle.active .mt-switch{background:var(--c-amber)}
+.monetize-toggle.active .mt-switch::after{transform:translateX(20px)}
+.marketplace-addon{background:linear-gradient(135deg,rgba(244,63,94,.04),rgba(245,158,11,.04));border:1px solid rgba(245,158,11,.2);border-radius:18px;padding:24px;margin-bottom:22px;display:none;animation:fadeUp .35s ease}
+.marketplace-addon.show{display:block}
+.ma-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:100px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--c-amber);font-family:'Syne',sans-serif;letter-spacing:.06em;margin-bottom:12px}
+.ma-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--c-amber);margin-bottom:10px}
+.ma-desc{font-size:13.5px;color:var(--muted2);line-height:1.7;margin-bottom:20px}
+.revenue-calc{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+.rc-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:16px}
+.rc-slider-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.rc-slider-row label{font-size:12px;color:var(--muted);width:170px;flex-shrink:0}
+input[type=range]{flex:1;min-width:100px;accent-color:var(--c-amber);cursor:pointer;height:4px}
+.rc-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--c-amber);min-width:55px;text-align:right}
+.revenue-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.rev-box{background:var(--s3);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.rev-box .rv{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.rev-box .rl{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.rev-box.total .rv{color:var(--text)}.rev-box.client .rv{color:var(--c-green)}.rev-box.platform .rv{color:var(--c-amber)}
+.rev-example{margin-top:14px;padding:12px 16px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:10px;font-size:13px;color:var(--muted2)}
+.rev-example strong{color:var(--c-green)}
+.packs-header{text-align:center;margin-bottom:24px}
+.packs-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:900;margin-bottom:6px}
+.packs-sub{color:var(--muted2);font-size:14px}
+.packs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.pack{background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:26px 22px;position:relative;overflow:hidden;transition:all .3s;cursor:pointer;display:flex;flex-direction:column}
+.pack-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:22px 22px 0 0}
+.pack.essentiel .pack-top-bar{background:linear-gradient(90deg,var(--c-green),#34d399)}
+.pack.pro .pack-top-bar{background:linear-gradient(90deg,var(--c-cyan),var(--c-violet))}
+.pack.partenaire .pack-top-bar{background:linear-gradient(90deg,var(--c-amber),var(--c-rose))}
+.pack:hover{transform:translateY(-4px)}
+.pack.essentiel:hover,.pack.essentiel.chosen{border-color:rgba(16,185,129,.4);box-shadow:0 8px 32px rgba(16,185,129,.08)}
+.pack.pro:hover,.pack.pro.chosen{border-color:rgba(0,212,255,.35);box-shadow:0 8px 32px rgba(0,212,255,.1)}
+.pack.partenaire:hover,.pack.partenaire.chosen{border-color:rgba(245,158,11,.4);box-shadow:0 8px 32px rgba(245,158,11,.1)}
+.pack-badge{position:absolute;top:14px;right:14px;border-radius:100px;padding:3px 10px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.pack.pro .pack-badge{background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.3);color:var(--c-cyan)}
+.pack.partenaire .pack-badge{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--c-amber)}
+.pack-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.pack.essentiel .pack-icon{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25)}
+.pack.pro .pack-icon{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25)}
+.pack.partenaire .pack-icon{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25)}
+.pack-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:4px}
+.pack.essentiel .pack-name{color:var(--c-green)}.pack.pro .pack-name{color:var(--c-cyan)}.pack.partenaire .pack-name{color:var(--c-amber)}
+.pack-tagline{font-size:12.5px;color:var(--muted2);margin-bottom:18px;min-height:36px;line-height:1.5}
+.pack-price-block{margin-bottom:18px;padding:14px;background:rgba(255,255,255,.025);border-radius:12px;border:1px solid var(--border)}
+.pack-setup{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;color:var(--text);line-height:1}
+.pack-setup .unit{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.pack-monthly{font-size:12px;color:var(--muted2);margin-top:5px}
+.pack-market-price{font-size:11.5px;color:var(--c-amber);margin-top:3px;display:none}
+.pack-features{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:20px;flex:1}
+.pack-features li{font-size:12.5px;display:flex;align-items:flex-start;gap:8px;line-height:1.45;color:var(--muted2)}
+.pack-features li .ck{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:800}
+.pack.essentiel .pack-features li .ck{background:rgba(16,185,129,.15);color:var(--c-green)}
+.pack.pro .pack-features li .ck{background:rgba(0,212,255,.12);color:var(--c-cyan)}
+.pack.partenaire .pack-features li .ck{background:rgba(245,158,11,.12);color:var(--c-amber)}
+.pack-features li.no .ck{background:rgba(255,255,255,.05);color:var(--muted)}
+.pack-cta{width:100%;padding:12px;border-radius:12px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;border:none;margin-top:auto}
+.pack.essentiel .pack-cta{background:rgba(16,185,129,.14);color:var(--c-green);border:1px solid rgba(16,185,129,.3)}
+.pack.essentiel .pack-cta:hover{background:rgba(16,185,129,.24)}
+.pack.pro .pack-cta{background:linear-gradient(135deg,rgba(0,212,255,.14),rgba(124,58,237,.14));color:var(--c-cyan);border:1px solid rgba(0,212,255,.3)}
+.pack.pro .pack-cta:hover{background:linear-gradient(135deg,rgba(0,212,255,.24),rgba(124,58,237,.24))}
+.pack.partenaire .pack-cta{background:rgba(245,158,11,.14);color:var(--c-amber);border:1px solid rgba(245,158,11,.3)}
+.pack.partenaire .pack-cta:hover{background:rgba(245,158,11,.24)}
+.info-box{background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.12);border-radius:16px;padding:20px 22px;margin-bottom:22px;font-size:13.5px;color:var(--muted2);line-height:1.75}
+.info-box strong{color:var(--c-cyan)}
+/* ADMIN */
+.admin-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:500;background:none;border:none;margin-bottom:18px;transition:color .2s;padding:0}
+.admin-toggle:hover{color:var(--text)}.admin-toggle.open svg{transform:rotate(180deg)}
+.admin-toggle svg{transition:transform .3s}
+.admin-panel{display:none;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:26px;margin-bottom:18px;animation:fadeUp .3s ease}
+.admin-panel.open{display:block}
+.price-inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pf{display:flex;flex-direction:column;gap:5px}
+.pf label{font-size:11.5px;color:var(--muted)}
+.pf input{background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:10px 12px;outline:none;transition:border-color .2s;width:100%}
+.pf input:focus{border-color:var(--c-cyan)}
+.btn-save{margin-top:16px;padding:10px 22px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.28);border-radius:10px;color:var(--c-cyan);font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif}
+.btn-save:hover{background:rgba(0,212,255,.18)}
+.price-section-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 10px;grid-column:1/-1}
+footer{text-align:center;padding:44px 0 28px;color:var(--muted);font-size:12.5px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:720px){.packs-grid{grid-template-columns:1fr}.price-bar{flex-direction:column}.price-stats{margin-left:0}.revenue-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){header{padding:36px 0 24px}.card{padding:20px}.feat-grid{grid-template-columns:1fr 1fr}.revenue-grid{grid-template-columns:1fr}.rc-slider-row label{width:100%}}
+
+/* ── DOT GRID ── */
+.dot-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,#000 30%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,#000 30%,transparent 100%);
+}
+.glow-line{position:fixed;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.5) 40%,rgba(124,58,237,.55) 60%,transparent);z-index:2;pointer-events:none;animation:glowline 9s ease-in-out infinite alternate}
+@keyframes glowline{0%{opacity:.25;transform:scaleX(.6)}50%{opacity:.65;transform:scaleX(1)}100%{opacity:.3;transform:scaleX(.8)}}
+/* ── PREMIUM ── */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(0,212,255,.25);border-radius:3px}
+::selection{background:rgba(0,212,255,.3);color:#fff}
+*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* ══ ESTIMATEUR — MOBILE ══ */
+@media(max-width:768px){
+  .est-header{padding:16px 14px!important}
+  .est-body{padding:14px!important}
+  .packs-row{grid-template-columns:1fr!important;gap:8px!important}
+  .feat-grid{grid-template-columns:1fr 1fr!important}
+  .pack-card .setup{font-size:1.5rem!important}
+  .btn-goto{padding:12px!important;font-size:.88rem!important}
+  .comp-row{gap:6px!important;flex-wrap:wrap}
+  .comp-btn{padding:8px 14px!important;font-size:.78rem!important}
+  .result-grid{grid-template-columns:1fr 1fr!important}
+  .desc-input{font-size:.82rem!important}
+}
+@media(max-width:480px){
+  .feat-grid{grid-template-columns:1fr!important}
+  .result-grid{grid-template-columns:1fr!important}
+  .pack-card{padding:14px!important}
+  .packs-row .pack-card.active{transform:none!important}
+}
+*{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a{cursor:pointer}
+
+/* ── ESTIMATEUR BRAND ───────────────────────────────── */
+.est-logo, .est-title {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+.pack-card.active {
+  border-color: rgba(255,214,0,.35) !important;
+  box-shadow: 0 0 32px rgba(255,214,0,.18) !important;
+}
+.feat-btn.active, .feat-btn.selected {
+  background: rgba(255,214,0,.1) !important;
+  border-color: rgba(255,214,0,.28) !important;
+  color: var(--hive-gold) !important;
+}
+.price-display, .total-price {
+  color: var(--hive-gold) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+.btn-goto, .est-cta {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+  font-weight: 800 !important;
+}
+.setup-price, .pack-price {
+  color: var(--hive-gold) !important;
+  font-family: var(--font-display) !important;
+}
+
+
+/* ── ESTIMATEUR SHIMMER ─── */
+.setup, .pack-price, .total-dt, .price-result, .priceTag {
+  background: linear-gradient(135deg, #ffd600, #ff9500, #ffd600) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 5s linear infinite !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+/* Estimateur logo */
+.est-logo, .el-logo {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+<style id="hiveapp-brand">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP BRAND IDENTITY v2.0
+   Signature visual language — impossible to confuse
+   
+   Brand DNA:
+   ├── Hexagon geometry (from logo)
+   ├── Amber-gold (#ffd600) as signature accent  
+   ├── Electric blue (#6c8fff) as system accent
+   ├── "Hive Pulse" glow — dual-color radial breath
+   ├── Frosted deep-space background
+   └── Organic hex micro-patterns
+════════════════════════════════════════════════════════ */
+
+/* ── BRAND TOKENS ─────────────────────────────────────── */
+:root {
+  /* Core brand colors */
+  --hive-gold:      #ffd600;
+  --hive-gold-dim:  rgba(255,214,0,.55);
+  --hive-gold-glow: rgba(255,214,0,.35);
+  --hive-amber:     #ffaa00;
+  --hive-electric:  #6c8fff;
+  --hive-violet:    #a855f7;
+
+  /* Signature dual glow (the HiveApp fingerprint) */
+  --hive-glow-sm:   0 0 12px rgba(255,214,0,.18), 0 0 28px rgba(108,143,255,.22);
+  --hive-glow-md:   0 0 20px rgba(255,214,0,.25), 0 0 50px rgba(108,143,255,.28);
+  --hive-glow-lg:   0 0 32px rgba(255,214,0,.38), 0 0 80px rgba(108,143,255,.32);
+  --hive-glow-btn:  0 0 18px rgba(255,214,0,.45), 0 4px 20px rgba(108,143,255,.35), 0 2px 6px rgba(0,0,0,.4);
+
+  /* Surface upgrade */
+  --bg:    #010108;
+  --bg2:   #06061a;
+  --bg3:   #0b0b24;
+  --gl-sm: rgba(255,255,255,.028);
+  --gl-md: rgba(255,255,255,.055);
+  --gl-lg: rgba(255,255,255,.09);
+
+  /* Typography */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── SIGNATURE BUTTON — HiveApp CTA ──────────────────── */
+/*
+   Recognizable from 100px away:
+   - Amber-gold left pulse streak
+   - Hex clip inner mask
+   - Dual-color glow on hover
+   - Scale spring on click
+*/
+.btn-hive,
+.nav-cta,
+.cta-btn,
+button.btn-main,
+.btn-go-est,
+a.cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #ffd600 0%, #ff9500 45%, #ff5f9e 100%) !important;
+  color: #000 !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: var(--hive-glow-btn) !important;
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .28s ease !important;
+}
+.btn-hive:hover,
+.nav-cta:hover,
+.cta-btn:hover,
+button.btn-main:hover,
+.btn-go-est:hover,
+a.cta-btn:hover {
+  transform: translateY(-3px) scale(1.025) !important;
+  box-shadow: 0 0 28px rgba(255,214,0,.55), 0 0 70px rgba(108,143,255,.3), 0 6px 24px rgba(0,0,0,.4) !important;
+}
+.btn-hive:active,
+.nav-cta:active,
+.cta-btn:active {
+  transform: scale(.96) !important;
+}
+
+/* Shimmer sweep on CTA buttons */
+.btn-hive::after,
+.nav-cta::after,
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,
+    transparent 20%,
+    rgba(255,255,255,.4) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  transition: transform .7s ease;
+  pointer-events: none;
+}
+.btn-hive:hover::after,
+.nav-cta:hover::after,
+.cta-btn:hover::after {
+  transform: translateX(100%);
+}
+
+/* Secondary buttons — silver glass */
+.btn-secondary,
+.btn-sm,
+.lo-btn {
+  background: rgba(255,255,255,.06) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  color: var(--tx) !important;
+  border-radius: 10px !important;
+  transition: all .2s ease !important;
+}
+.btn-secondary:hover,
+.btn-sm:hover {
+  background: rgba(255,255,255,.10) !important;
+  border-color: rgba(255,214,0,.35) !important;
+  box-shadow: 0 0 14px rgba(255,214,0,.15) !important;
+}
+
+/* ── SIGNATURE CARD ───────────────────────────────────── */
+/*
+   HiveApp cards have:
+   - 1px amber-gold left accent stripe
+   - Hex micro-pattern watermark
+   - Asymmetric inner glow (top-left stronger)
+   - Scale + dual glow on hover
+*/
+.card,
+.stat-card,
+.pack,
+.app-card,
+.demo-item,
+.cd-header,
+.tarif-section,
+.pay-stats > div {
+  position: relative;
+  border-radius: 16px !important;
+  background: var(--gl-sm) !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 6px 28px rgba(0,0,0,.45) !important;
+  transition: transform .28s cubic-bezier(.16,1,.3,1),
+              box-shadow .28s ease,
+              border-color .28s ease !important;
+  overflow: hidden;
+}
+
+/* Left amber accent stripe — the HiveApp card signature */
+.card::before,
+.stat-card::before,
+.pack::before,
+.app-card::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 0;
+  width: 2px;
+  height: 70%;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    var(--hive-gold) 30%,
+    var(--hive-electric) 70%,
+    transparent 100%
+  );
+  border-radius: 0 2px 2px 0;
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.card:hover::before,
+.stat-card:hover::before,
+.pack:hover::before,
+.app-card:hover::before {
+  opacity: 1;
+}
+
+/* Hex watermark on cards */
+.card::after,
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5 L55 20 L55 50 L30 65 L5 50 L5 20 Z' fill='none' stroke='rgba(255,214,0,0.06)' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  opacity: .6;
+  transition: opacity .3s;
+}
+.card:hover::after,
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+.card:hover,
+.stat-card:hover,
+.app-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(255,214,0,.18) !important;
+  box-shadow:
+    var(--hive-glow-sm),
+    0 12px 40px rgba(0,0,0,.5),
+    0 1px 0 rgba(255,255,255,.06) inset !important;
+}
+
+/* Featured / glow cards */
+.card.glow,
+.pack.featured,
+.price-card.pro,
+.app-card.featured {
+  border-color: rgba(255,214,0,.28) !important;
+  box-shadow: var(--hive-glow-md), 0 8px 32px rgba(0,0,0,.5) !important;
+}
+.card.glow::before,
+.pack.featured::before {
+  opacity: 1 !important;
+}
+
+/* ── SIGNATURE GLOW — HIVE PULSE ─────────────────────── */
+/*
+   The HiveApp fingerprint: a slow breathing dual-color
+   radial glow that pulses between amber & electric blue.
+   Applied to logo, key icons, and interactive elements.
+*/
+@keyframes hive-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255,214,0,0), 0 0 0 0 rgba(108,143,255,0); }
+  30%  { box-shadow: 0 0 14px 3px rgba(255,214,0,.32), 0 0 28px 8px rgba(108,143,255,.12); }
+  60%  { box-shadow: 0 0 8px 1px rgba(255,214,0,.18), 0 0 40px 12px rgba(108,143,255,.2); }
+  100% { box-shadow: 0 0 0 0 rgba(255,214,0,0), 0 0 0 0 rgba(108,143,255,0); }
+}
+@keyframes hive-badge-glow {
+  0%,100% {
+    box-shadow: 0 0 6px rgba(255,214,0,.3), 0 0 16px rgba(255,214,0,.1);
+    border-color: rgba(255,214,0,.35);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(255,214,0,.55), 0 0 32px rgba(255,214,0,.2);
+    border-color: rgba(255,214,0,.65);
+  }
+}
+@keyframes hive-sweep {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes hex-float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33%     { transform: translateY(-6px) rotate(1.5deg); }
+  66%     { transform: translateY(3px) rotate(-1deg); }
+}
+@keyframes hive-enter {
+  from { opacity:0; transform:translateY(16px) scale(.97); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes brand-shimmer {
+  0%   { background-position: -300% center; }
+  100% { background-position: 300% center; }
+}
+
+/* Apply hive-pulse to logo icons */
+.tbl-icon,
+.logo-icon,
+.nav-logo-icon,
+.sb-logo-icon,
+.logo-hex {
+  animation: hive-pulse 3.5s ease-in-out infinite !important;
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  border-radius: 9px !important;
+}
+
+/* Marketplace icon — amber pulse */
+.nav-mp-icon {
+  animation: hive-badge-glow 2.2s ease-in-out infinite !important;
+}
+
+/* ── BACKGROUND — DEEP SPACE HEX GRID ───────────────── */
+.dot-grid {
+  background-image:
+    radial-gradient(circle, rgba(255,214,0,.025) 1px, transparent 1px),
+    radial-gradient(circle, rgba(108,143,255,.02) 1px, transparent 1px) !important;
+  background-size: 28px 28px, 56px 56px !important;
+  background-position: 0 0, 14px 14px !important;
+}
+
+/* Orbs — brand-colored */
+.orb1 { background: radial-gradient(circle, #4f7bff 0%, transparent 70%) !important; opacity: .14 !important; }
+.orb2 { background: radial-gradient(circle, #9333ea 0%, transparent 70%) !important; opacity: .10 !important; }
+.orb3 { background: radial-gradient(circle, #ffd600 0%, transparent 70%) !important; opacity: .07 !important; }
+
+/* Glow line — amber-to-electric brand gradient */
+.glow-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.55) 20%,
+    rgba(108,143,255,.6) 50%,
+    rgba(255,214,0,.55) 80%,
+    transparent
+  ) !important;
+  animation: brand-shimmer 8s linear infinite !important;
+  background-size: 300% 100% !important;
+}
+
+/* ── TYPOGRAPHY REFINEMENT ───────────────────────────── */
+h1, h2, .hero-h1, .section-title, .plan-price {
+  font-family: var(--font-display) !important;
+  letter-spacing: -.04em;
+}
+
+/* Brand gradient text for key headlines */
+.hero-h1 span,
+.h-title span,
+.grad {
+  background: linear-gradient(135deg, #ffd600 0%, #ff9500 35%, #ff5f9e 65%, #c084fc 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+/* ── NAV REFINEMENT ───────────────────────────────────── */
+nav, .topbar {
+  border-bottom: 1px solid rgba(255,214,0,.06) !important;
+}
+
+/* ── SIDEBAR ACTIVE STATE ────────────────────────────── */
+.sb-item.active,
+.nav-tab.on,
+.client-item.active,
+.filter-btn.on,
+.fb.on {
+  background: linear-gradient(
+    135deg,
+    rgba(255,214,0,.10) 0%,
+    rgba(108,143,255,.10) 100%
+  ) !important;
+  border-color: rgba(255,214,0,.22) !important;
+  color: var(--hive-gold) !important;
+}
+.sb-item.active .sb-icon,
+.sb-item.active i {
+  color: var(--hive-gold) !important;
+}
+
+/* ── FOCUS RINGS ──────────────────────────────────────── */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(255,214,0,.45) !important;
+  box-shadow: 0 0 0 3px rgba(255,214,0,.12) !important;
+}
+
+/* ── STATUS INDICATORS ───────────────────────────────── */
+.status-badge-new,
+.ci-status.s-new {
+  color: var(--hive-electric) !important;
+}
+
+/* ── DEMO/PROMO OVERLAY BADGE ────────────────────────── */
+.partner-badge,
+.popular-tag,
+.hero-label,
+.est-badge {
+  background: rgba(255,214,0,.12) !important;
+  border: 1px solid rgba(255,214,0,.28) !important;
+  color: var(--hive-gold) !important;
+}
+
+/* ── PAGE ENTRY ANIMATION ────────────────────────────── */
+#adminView > *,
+#dashView > *,
+.hero, .hero-wrap,
+.filters, .market-grid {
+  animation: hive-enter .55s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* ── CHAT BUBBLE ──────────────────────────────────────── */
+.chat-bubble-btn {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+  box-shadow: 0 0 20px rgba(255,214,0,.45), 0 4px 16px rgba(0,0,0,.4) !important;
+  animation: hive-pulse 3s ease-in-out infinite !important;
+}
+
+/* ── PWA BANNER ───────────────────────────────────────── */
+.pwa-install-btn {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+}
+
+/* ── PROGRESS BARS ────────────────────────────────────── */
+.progress-fill,
+.cbar-fill,
+[class*="progress"] > div {
+  background: linear-gradient(90deg, var(--hive-gold), var(--hive-electric)) !important;
+  box-shadow: 0 0 10px rgba(255,214,0,.4) !important;
+}
+
+/* ── APPROVE / SUCCESS ACTIONS ───────────────────────── */
+.btn-ov-buy,
+.btn-confirm-buy,
+.pwa-install-btn,
+.add-btn,
+.btn-save-tarifs {
+  background: linear-gradient(135deg, #ffd600 0%, #ff9500 100%) !important;
+  color: #000 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 18px rgba(255,214,0,.4) !important;
+  border: none !important;
+}
+
+/* ── APPROVAL BUBBLE ─────────────────────────────────── */
+.approval-bub {
+  border-color: rgba(255,214,0,.2) !important;
+  background: rgba(255,214,0,.05) !important;
+  color: var(--hive-gold) !important;
+}
+
+/* ── PACK CARDS ───────────────────────────────────────── */
+.pack-card.featured,
+.pack.featured,
+.price-card.pro {
+  border-color: rgba(255,214,0,.35) !important;
+  box-shadow: 0 0 40px rgba(255,214,0,.15), 0 8px 32px rgba(0,0,0,.5) !important;
+}
+
+/* ── HEX FLOATING BACKGROUND DECORATION ─────────────── */
+.mesh::before {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 600px;
+  height: 600px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 10 L185 57.5 L185 152.5 L100 200 L15 152.5 L15 57.5 Z' fill='none' stroke='rgba(255,214,0,0.04)' stroke-width='1'/%3E%3Cpath d='M100 35 L163 71.5 L163 144.5 L100 181 L37 144.5 L37 71.5 Z' fill='none' stroke='rgba(108,143,255,0.04)' stroke-width='1'/%3E%3Cpath d='M100 60 L141 83 L141 129 L100 152 L59 129 L59 83 Z' fill='none' stroke='rgba(255,214,0,0.03)' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .6;
+  animation: hex-float 18s ease-in-out infinite;
+}
+
+/* ── TOAST REFINEMENT ────────────────────────────────── */
+.toast.suc,
+.toast.on {
+  border-left: 3px solid var(--hive-gold) !important;
+  box-shadow: 0 0 20px rgba(255,214,0,.15), 0 8px 28px rgba(0,0,0,.45) !important;
+}
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255,214,0,.3), rgba(108,143,255,.3)) !important;
+}
+::-webkit-scrollbar-track { background: var(--bg2) !important; }
+
+/* ── LOADING SKELETON ────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.03) 25%,
+    rgba(255,214,0,.06) 50%,
+    rgba(255,255,255,.03) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: brand-shimmer 2s infinite !important;
+}
+
+
+</style>
+
+<style id="hiveapp-animations">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP ANIMATION IDENTITY — Full Application v1.0
+   All 7 brand animations applied to every UI element
+════════════════════════════════════════════════════════ */
+
+/* ── KEYFRAMES ────────────────────────────────────────── */
+@keyframes hive-pulse {
+  0%    { box-shadow:0 0 0 0 rgba(255,214,0,0),0 0 0 0 rgba(108,143,255,0) }
+  25%   { box-shadow:0 0 16px 4px rgba(255,214,0,.38),0 0 28px 8px rgba(108,143,255,.12) }
+  55%   { box-shadow:0 0 8px 2px rgba(255,214,0,.18),0 0 44px 14px rgba(108,143,255,.22) }
+  80%   { box-shadow:0 0 20px 5px rgba(255,214,0,.28),0 0 18px 4px rgba(108,143,255,.08) }
+  100%  { box-shadow:0 0 0 0 rgba(255,214,0,0),0 0 0 0 rgba(108,143,255,0) }
+}
+@keyframes hive-badge {
+  0%,100% {
+    box-shadow:0 0 6px rgba(255,214,0,.28),0 0 14px rgba(255,214,0,.08);
+    border-color:rgba(255,214,0,.32);
+  }
+  50% {
+    box-shadow:0 0 18px rgba(255,214,0,.58),0 0 36px rgba(255,214,0,.18);
+    border-color:rgba(255,214,0,.72);
+  }
+}
+@keyframes sweep-line {
+  0%   { background-position:-200% center }
+  100% { background-position:200% center }
+}
+@keyframes hex-float {
+  0%,100% { transform:translateY(0) rotate(0deg) scale(1) }
+  30%     { transform:translateY(-10px) rotate(2deg) scale(1.02) }
+  65%     { transform:translateY(5px) rotate(-1.5deg) scale(.99) }
+}
+@keyframes hive-enter {
+  0%  { opacity:0;transform:translateY(22px) scale(.96);filter:blur(4px) }
+  60% { filter:blur(0) }
+  100%{ opacity:1;transform:none;filter:blur(0) }
+}
+@keyframes brand-shimmer {
+  0%   { background-position:-300% center }
+  100% { background-position:300% center }
+}
+@keyframes hex-spin {
+  0%   { transform:rotate(0deg) scale(1) }
+  40%  { transform:rotate(180deg) scale(1.18) }
+  100% { transform:rotate(360deg) scale(1) }
+}
+@keyframes hive-drift {
+  0%   { transform:translate(0,0) scale(1) }
+  50%  { transform:translate(18px,-16px) scale(1.05) }
+  100% { transform:translate(-14px,20px) scale(.96) }
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 1 — HIVE-PULSE
+   Logo icons, chat bubble, key CTA nodes
+══════════════════════════════════════════════════════ */
+.tbl-icon,
+.logo-icon,
+.logo-hex,
+.nav-logo-icon,
+.sb-logo-icon,
+.h-logo-icon {
+  animation: hive-pulse 3.5s ease-in-out infinite !important;
+}
+/* Chat bubble — faster (alert feel) */
+.chat-bubble-btn {
+  animation: hive-pulse 2s ease-in-out infinite !important;
+}
+/* Theme button */
+#themeBtn {
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1) !important;
+}
+#themeBtn:hover {
+  transform: rotate(20deg) scale(1.15) !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 2 — HIVE-BADGE
+   Badges, marketplace icon, status labels, hero tags
+══════════════════════════════════════════════════════ */
+.nav-mp-icon,
+.h-tag,
+.hero-label,
+.hero-badge,
+.hero-eyebrow,
+.mp-icon-blink,
+.est-badge,
+[class*="partner-badge"],
+.popular-tag {
+  animation: hive-badge 2.8s ease-in-out infinite !important;
+}
+/* Notification dot */
+.notif-dot,
+.pulse,
+.hero-badge-dot {
+  animation: hive-badge 2.2s ease-in-out infinite !important;
+}
+/* Chat unread badge */
+.chat-unread-dot.on {
+  animation: hive-badge 1.6s ease-in-out infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 3 — SWEEP-LINE
+   Nav border, dividers, skeleton loaders, card accents
+══════════════════════════════════════════════════════ */
+.glow-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.55) 20%,
+    rgba(108,143,255,.6) 50%,
+    rgba(255,214,0,.55) 80%,
+    transparent
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: sweep-line 7s linear infinite !important;
+}
+/* Card top accent lines */
+.card-accent-top::before,
+.modal-preview::before,
+.ov-panel > .ov-bar::before,
+.confirm-card::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.45) 30%,
+    rgba(108,143,255,.5) 50%,
+    rgba(255,214,0,.45) 70%,
+    transparent
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: sweep-line 5s linear infinite !important;
+}
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.03) 25%,
+    rgba(255,214,0,.07) 50%,
+    rgba(255,255,255,.03) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 1.8s linear infinite !important;
+}
+/* Input focus sweep indicator */
+input:focus + .sweep-indicator,
+textarea:focus + .sweep-indicator {
+  animation: sweep-line 2s linear infinite !important;
+}
+/* Progress bars */
+.progress-fill,
+.cbar-fill,
+.progress-track > div {
+  background: linear-gradient(
+    90deg,
+    rgba(255,214,0,.7),
+    rgba(108,143,255,.9),
+    rgba(255,214,0,.7)
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 3s linear infinite !important;
+  box-shadow: 0 0 10px rgba(255,214,0,.4) !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 4 — HEX-FLOAT
+   Background hex SVGs, mesh orbs, decorative elements
+══════════════════════════════════════════════════════ */
+.mesh::before,
+.hex-bg,
+.hex-deco {
+  animation: hex-float 18s ease-in-out infinite !important;
+}
+/* Orbs drift */
+.orb1 { animation: hive-drift 30s ease-in-out infinite alternate !important; }
+.orb2 { animation: hive-drift 34s ease-in-out infinite alternate-reverse !important; }
+.orb3 { animation: hive-drift 22s ease-in-out infinite alternate !important; animation-delay: -14s !important; }
+
+/* ══════════════════════════════════════════════════════
+   ANIM 5 — HIVE-ENTER
+   Every card, section, panel — staggered on load
+══════════════════════════════════════════════════════ */
+
+/* Hero elements */
+.hero, .hero-wrap { animation: hive-enter .7s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.h-tag, .hero-eyebrow { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .1s both, hive-badge 2.8s ease-in-out 1s infinite !important; }
+.h-title, .hero-h1 { animation: hive-enter .65s cubic-bezier(.16,1,.3,1) .18s both !important; }
+.h-sub { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .28s both !important; }
+.hero-btns, .hero-cta-row { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .38s both !important; }
+
+/* Stats row */
+.stats-row > *:nth-child(1) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.stats-row > *:nth-child(2) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .12s both !important; }
+.stats-row > *:nth-child(3) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .19s both !important; }
+.stats-row > *:nth-child(4) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .26s both !important; }
+.stats-row > *:nth-child(5) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .33s both !important; }
+
+/* Dashboard cards */
+.dash-grid > *:nth-child(1),
+.grid-2 > *:nth-child(1),
+.grid-3 > *:nth-child(1) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .08s both !important; }
+.dash-grid > *:nth-child(2),
+.grid-2 > *:nth-child(2),
+.grid-3 > *:nth-child(2) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .16s both !important; }
+.dash-grid > *:nth-child(3),
+.grid-3 > *:nth-child(3) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .24s both !important; }
+
+/* Market grid apps */
+.app-card:nth-child(1) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.app-card:nth-child(2) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .12s both !important; }
+.app-card:nth-child(3) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .19s both !important; }
+.app-card:nth-child(4) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .26s both !important; }
+.app-card:nth-child(5) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .33s both !important; }
+.app-card:nth-child(6) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .40s both !important; }
+
+/* Client project items */
+.proj-item:nth-child(1) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .04s both !important; }
+.proj-item:nth-child(2) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .09s both !important; }
+.proj-item:nth-child(3) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .14s both !important; }
+.proj-item:nth-child(4) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .19s both !important; }
+
+/* Client list items */
+.client-item:nth-child(odd)  { animation: hive-enter .4s cubic-bezier(.16,1,.3,1) .03s both !important; }
+.client-item:nth-child(even) { animation: hive-enter .4s cubic-bezier(.16,1,.3,1) .08s both !important; }
+
+/* Pack cards */
+.pack-card:nth-child(1) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .06s both !important; }
+.pack-card:nth-child(2) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .14s both !important; }
+.pack-card:nth-child(3) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .22s both !important; }
+
+/* Modals and overlays */
+.ov-panel,
+.confirm-card,
+.modal-box,
+#mpModal > div {
+  animation: hive-enter .32s cubic-bezier(.34,1.1,.64,1) both !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 6 — BRAND-SHIMMER
+   Hero headlines, CTA button sweeps, gradient text
+══════════════════════════════════════════════════════ */
+
+/* Gradient display text */
+.h-title .grad,
+.grad,
+.hero-h1 .grad,
+.shimmer-text {
+  background: linear-gradient(
+    135deg,
+    #ffd600 0%,
+    #ff9500 20%,
+    #ffffff 35%,
+    #ff5f9e 50%,
+    #a855f7 65%,
+    #6c8fff 80%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 7s linear infinite !important;
+}
+
+/* CTA button shimmer sweep */
+.nav-cta::after,
+.cta-btn::after,
+.btn-hive::after,
+.live-cta::after,
+.shimmer-btn::after,
+.btn-ov-buy::after,
+.btn-confirm-buy::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255,255,255,.42) 50%,
+    transparent 80%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 3s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+/* Price values — gold shimmer */
+.stat-val,
+.plan-price,
+.pa-price,
+.lc-val,
+.ac-price {
+  background: linear-gradient(135deg, #ffd600, #ff9500, #ffd600) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 5s linear infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 7 — HEX-SPIN
+   Logo icon & interactive icon nodes on hover
+══════════════════════════════════════════════════════ */
+.tbl-icon:hover,
+.logo-hex:hover,
+.nav-logo-icon:hover,
+.sb-logo-icon:hover,
+.logo-icon:hover {
+  animation: hex-spin .65s cubic-bezier(.34,1.56,.64,1) forwards !important;
+  cursor: pointer !important;
+}
+/* Sidebar icons on hover */
+.sb-item:hover .sb-icon {
+  animation: hex-spin .5s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+/* Filter buttons spring click */
+.filter-btn:active,
+.fb:active,
+.nav-tab:active {
+  animation: hex-spin .3s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+/* Card icon hover */
+.app-card:hover .ac-icon,
+.stat-card:hover .stat-icon > * {
+  animation: hex-spin .5s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   MICRO INTERACTIONS — hover states
+══════════════════════════════════════════════════════ */
+
+/* Cards lift */
+.card:hover,
+.stat-card:hover,
+.app-card:hover,
+.pack-card:hover,
+.demo-item:hover {
+  transform: translateY(-5px) !important;
+  transition: transform .28s cubic-bezier(.16,1,.3,1), box-shadow .28s ease, border-color .28s !important;
+}
+
+/* Buttons spring */
+button,
+.btn,
+a.btn,
+[class*="btn-"]:not([class*="close"]):not([class*="dismiss"]) {
+  transition:
+    transform .22s cubic-bezier(.34,1.56,.64,1),
+    box-shadow .25s ease,
+    background .2s ease,
+    border-color .2s ease !important;
+}
+button:active,
+.btn:active {
+  transform: scale(.95) !important;
+}
+
+/* Input focus glow */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(255,214,0,.45) !important;
+  box-shadow: 0 0 0 3px rgba(255,214,0,.12), 0 0 16px rgba(255,214,0,.08) !important;
+  transition: all .2s ease !important;
+}
+
+/* Nav link hover */
+.nav-link:hover,
+.nav-ul a:hover,
+.sb-item:hover {
+  transform: translateX(2px) !important;
+  transition: transform .18s ease, color .18s, background .18s !important;
+}
+
+/* Sidebar active accent bar animation */
+.sb-item.active::before {
+  background: linear-gradient(180deg, #ffd600, #6c8fff) !important;
+  background-size: 100% 200% !important;
+  animation: sweep-line 3s linear infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   REDUCED MOTION SUPPORT
+══════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+</style>
+</head>
+<body>
+<div class="glow-line"></div><div class="dot-grid"></div>
+<div class="wrap">
+
+<header>
+  <div class="live-badge"><div class="dot-pulse"></div>Estimation de Prix · Gratuit</div>
+  <h1 style="font-family:var(--font-display);font-weight:900;letter-spacing:-.04em">Votre application,<br>votre <em class="grad" style="font-style:normal">investissement.</em></h1>
+  <p class="sub">Décrivez votre projet et sélectionnez les fonctionnalités souhaitées — obtenez une <strong style="color:var(--c-cyan)">estimation de prix instantanée</strong> pour votre application sur mesure.</p>
+</header>
+
+<div class="price-inputs" id="priceInputs"></div>
+  </div>
+
+<!-- STEP 1 : DESCRIPTION -->
+<div class="card">
+  <div class="card-shine"></div>
+  <div class="c-title">
+    <div class="stepn">1</div>
+    <span style="font-size:19px">✍️</span>
+    Décrivez votre application
+  </div>
+  <!-- Sélecteur domaine -->
+  <div style="margin-bottom:14px">
+    <label for="domainSelect" style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Secteur d'activité <span style="font-weight:400;text-transform:none;letter-spacing:0;opacity:.7">(optionnel)</span></label>
+    <div style="position:relative">
+      <select id="domainSelect" onchange="selectDomain(this.value)" style="width:100%;padding:11px 38px 11px 14px;border-radius:10px;border:1px solid var(--c-border);background:rgba(255,255,255,.05);color:var(--tx);font-family:inherit;font-size:.88rem;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .2s">
+        <option value="">— Choisissez votre secteur —</option>
+        <option value="Café / Restaurant">☕ Café / Restaurant</option>
+        <option value="Commerce / Épicerie">🛒 Commerce / Épicerie</option>
+        <option value="Grossiste / Recharge">🔄 Grossiste / Recharge</option>
+        <option value="Pharmacie">💊 Pharmacie</option>
+        <option value="École / Crèche">🏫 École / Crèche</option>
+        <option value="Livraison">🍕 Livraison</option>
+        <option value="Salon / Beauté">💇 Salon / Beauté</option>
+        <option value="BTP / Chantier">🏗️ BTP / Chantier</option>
+        <option value="Garage / Auto">🚗 Garage / Auto</option>
+        <option value="Boutique / Mode">👗 Boutique / Mode</option>
+        <option value="Cabinet médical">🏥 Cabinet médical</option>
+        <option value="Services / Autre">⚙️ Services / Autre</option>
+      </select>
+      <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:.75rem">▼</span>
+    </div>
+  </div>
+
+  <textarea id="descInput"
+    placeholder="Ex : J'ai un café avec 4 employés au centre-ville de Tunis. Je veux gérer les commandes par table, la caisse et les présences de mes employés.&#10;&#10;💡 Plus vous êtes précis sur votre activité et vos besoins, plus l'estimation sera précise."></textarea>
+
+
+
+</div>
+
+<!-- STEP 2 : FONCTIONNALITÉS -->
+<div class="card">
+  <div class="card-shine"></div>
+  <div class="c-title">
+    <div class="stepn">2</div>
+    <span style="font-size:19px">🧩</span>
+    Fonctionnalités
+    <span class="rhint">Cliquez pour sélectionner</span>
+  </div>
+  <div class="slbl">🔹 Base</div><div class="feat-grid" id="g-base"></div>
+  <div class="slbl">🔹 Business</div><div class="feat-grid" id="g-business"></div>
+  <div class="slbl">🔹 Avancées</div><div class="feat-grid" id="g-avancees"></div>
+  <div class="slbl">🔹 Mobile</div><div class="feat-grid" id="g-mobile"></div>
+  <div class="slbl">🔹 Extras</div><div class="feat-grid" id="g-extras"></div>
+  <div class="div"></div>
+  <div class="c-title" style="margin-bottom:14px"><span style="font-size:19px">⚡</span>Niveau de complexité</div>
+  <div class="comp-row">
+    <button class="comp-btn simple act" onclick="setComp('simple',this)">🟢 Simple<div class="extra" id="ex-simple">+0 DT</div></button>
+    <button class="comp-btn moyenne" onclick="setComp('moyenne',this)">🟡 Moyenne<div class="extra" id="ex-moyenne">+100 DT</div></button>
+    <button class="comp-btn avancee" onclick="setComp('avancee',this)">🔴 Avancée<div class="extra" id="ex-avancee">+300 DT</div></button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="price-bar">
+    <div class="price-main">
+      <div class="amt" id="rTotal">0 DT</div>
+      <div class="lbl">Prix estimatif de base · non contractuel</div>
+    </div>
+    <div class="price-stats">
+      <div class="pstat"><div class="v" id="rDelai">—</div><div class="l">⏱ Délai</div></div>
+      <div class="pstat"><div class="v" id="rMaint">—</div><div class="l">🔄 /mois</div></div>
+      <div class="pstat"><div class="v" id="rMods">0</div><div class="l">🧩 Modules</div></div>
+    </div>
+  </div>
+  <div class="sel-tags" id="selTags"></div>
+
+  <div class="monetize-toggle" id="monetizeToggle" onclick="toggleMonetize()">
+    <div class="mt-row">
+      <div class="mt-icon">💰</div>
+      <div class="mt-text">
+        <div class="mt-title">Transformer mon app en source de revenu</div>
+        <div class="mt-sub">Publiez votre application sur notre plateforme et partagez les revenus</div>
+      </div>
+      <div class="mt-switch"></div>
+    </div>
+  </div>
+
+  <div class="marketplace-addon" id="marketplaceAddon">
+    <div class="ma-tag">🔥 OPTION MARKETPLACE</div>
+    <div class="ma-title">Votre app → Un produit SaaS vendu à d'autres entreprises</div>
+    <p class="ma-desc">Nous intégrons votre application dans notre plateforme. Vous touchez <strong style="color:var(--c-green)">60–70%</strong> des revenus générés. Nous conservons <strong style="color:var(--c-amber)">30–40%</strong> pour la maintenance et la distribution.</p>
+    <div class="revenue-calc">
+      <div class="rc-title">📊 Simulateur de revenus mensuels</div>
+      <div class="rc-slider-row">
+        <label>Nombre de clients abonnés</label>
+        <input type="range" id="sliderClients" min="1" max="50" value="10" oninput="calcRevenue()">
+        <span class="rc-val" id="valClients">10</span>
+      </div>
+      <div class="rc-slider-row">
+        <label>Prix abonnement / client</label>
+        <input type="range" id="sliderPrice" min="20" max="150" value="30" step="5" oninput="calcRevenue()">
+        <span class="rc-val" id="valPrice">30 DT</span>
+      </div>
+      <div class="revenue-grid">
+        <div class="rev-box total"><div class="rv" id="rvTotal">300 DT</div><div class="rl">Total /mois</div></div>
+        <div class="rev-box client"><div class="rv" id="rvClient">195 DT</div><div class="rl">Votre part</div></div>
+        <div class="rev-box platform"><div class="rv" id="rvPlatform">105 DT</div><div class="rl">Commission</div></div>
+      </div>
+      <div class="rev-example" id="revExample">Si <strong>10 entreprises</strong> utilisent votre app à <strong>30 DT/mois</strong> → vous gagnez <strong>195 DT/mois</strong> passivement.</div>
+    </div>
+  </div>
+
+  <div class="packs-header">
+    <div class="packs-title">📦 Choisissez votre formule</div>
+    <div class="packs-sub">Trois niveaux selon votre objectif — setup unique + abonnement mensuel</div>
+  </div>
+  <div class="packs-grid">
+    <div class="pack essentiel" onclick="choosePack(this,'essentiel')">
+      <div class="pack-top-bar"></div><div class="pack-icon">🟢</div>
+      <div class="pack-name">ESSENTIEL</div><div class="pack-tagline">Pour petits business · Usage privé interne</div>
+      <div class="pack-price-block">
+        <div class="pack-setup" id="setup-essentiel">— DT<span class="unit">setup</span></div>
+        <div class="pack-monthly" id="monthly-essentiel">+ 20 DT / mois</div>
+      </div>
+      <ul class="pack-features">
+        <li><span class="ck">✓</span>App personnalisée complète</li>
+        <li><span class="ck">✓</span>Fonctionnalités sélectionnées</li>
+        <li><span class="ck">✓</span>Support technique inclus</li>
+        <li><span class="ck">✓</span>Hébergement + domaine</li>
+        <li class="no"><span class="ck">✕</span>Revente non incluse</li>
+        <li class="no"><span class="ck">✕</span>Marketplace non incluse</li>
+      </ul>
+      <div style="font-size:11px;color:#10b981;text-align:center;margin-bottom:9px;opacity:.85">💳 Paiement après validation de votre démo</div>
+      <button class="pack-cta" onclick="event.stopPropagation();choosePack(this.closest('.pack'),'essentiel')">Choisir Essentiel</button>
+    </div>
+    <div class="pack pro" onclick="choosePack(this,'pro')">
+      <div class="pack-top-bar"></div><div class="pack-badge">⭐ RECOMMANDÉ</div><div class="pack-icon">🔵</div>
+      <div class="pack-name">PRO</div><div class="pack-tagline">Pour optimiser votre business · Option monétisation</div>
+      <div class="pack-price-block">
+        <div class="pack-setup" id="setup-pro">— DT<span class="unit">setup</span></div>
+        <div class="pack-monthly" id="monthly-pro">+ 30–50 DT / mois</div>
+        <div class="pack-market-price" id="market-price-pro">+ activation marketplace incluse</div>
+      </div>
+      <ul class="pack-features">
+        <li><span class="ck">✓</span>Tout le pack Essentiel</li>
+        <li><span class="ck">✓</span>Design premium inclus</li>
+        <li><span class="ck">✓</span>Optimisation performances</li>
+        <li><span class="ck">✓</span>Tableau de bord avancé</li>
+        <li><span class="ck">✓</span>Option monétisation activable</li>
+        <li id="pro-mfeat" style="display:none"><span class="ck">✓</span><span style="color:var(--c-amber)">Marketplace activée !</span></li>
+      </ul>
+      <div style="font-size:11px;color:#10b981;text-align:center;margin-bottom:9px;opacity:.85">💳 Paiement après validation de votre démo</div>
+      <button class="pack-cta" onclick="event.stopPropagation();choosePack(this.closest('.pack'),'pro')">Choisir Pro ⭐</button>
+    </div>
+    <div class="pack partenaire" onclick="choosePack(this,'partenaire')">
+      <div class="pack-top-bar"></div><div class="pack-badge">🔥 INNOVATION</div><div class="pack-icon">🔴</div>
+      <div class="pack-name">PARTENAIRE</div><div class="pack-tagline">Transformez votre app en revenu passif mensuel</div>
+      <div class="pack-price-block">
+        <div class="pack-setup" id="setup-partenaire">— DT<span class="unit">setup</span></div>
+        <div class="pack-monthly" id="monthly-partenaire">+ 50–100 DT / mois</div>
+        <div class="pack-market-price" id="market-price-partenaire" style="display:block">+ 60–70% des revenus marketplace</div>
+      </div>
+      <ul class="pack-features">
+        <li><span class="ck">✓</span>Tout le pack Pro</li>
+        <li><span class="ck">✓</span>Publication sur notre plateforme</li>
+        <li><span class="ck">✓</span>Vous gagnez 60–70% des revenus</li>
+        <li><span class="ck">✓</span>Nous gérons la vente pour vous</li>
+        <li><span class="ck">✓</span>Évolution vers SaaS possible</li>
+        <li><span class="ck">✓</span>Accompagnement stratégique</li>
+      </ul>
+      <div style="font-size:11px;color:#10b981;text-align:center;margin-bottom:9px;opacity:.85">💳 Paiement après validation de votre démo</div>
+      <button class="pack-cta" onclick="event.stopPropagation();choosePack(this.closest('.pack'),'partenaire')">🔥 Devenir Partenaire</button>
+    </div>
+  </div>
+  <div class="info-box">
+    💡 <strong>Pourquoi le Pack Partenaire ?</strong> Si votre application peut être utile à d'autres entreprises du même secteur, nous pouvons la proposer sur notre plateforme. Vous ne vendez plus seulement un outil — vous vendez <strong>un système qui génère des revenus passifs</strong>.
+  </div>
+</div><!-- /results -->
+
+<footer>Estimation non contractuelle · Prix en Dinar Tunisien (DT)</footer>
+</div>
+
+<script>/* ══ DOMAIN SELECTOR (global) ══ */
+window.selectedDomain = window.selectedDomain || '';
+window.selectDomain = function(val){
+  window.selectedDomain = val;
+  var ta = document.getElementById('descInput');
+  if(ta && !ta.value.trim() && val){
+    ta.placeholder = "Ex : J\'ai un(e) "+val.toLowerCase()+" à Tunis. Je veux gérer...";
+  }
+  try{ sessionStorage.setItem('bz_domain', val); }catch(e){}
+};
+
+
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const DEFAULT_PRICES = {
+  "Authentification":50,"Dashboard":50,
+  "Gestion stock":100,"Gestion ventes":100,"Gestion dettes":80,
+  "Gestion clients":80,"Rapports / statistiques":100,
+  "Multi utilisateurs":120,"Notifications":80,"QR code":50,
+  "Scan produits":100,"App Android":150,
+  "Design premium":100,"Multilingue":80,"Mode hors-ligne":120,
+  "_comp_moyenne":100,"_comp_avancee":300,
+  "_maint_min":20,"_maint_max":50,
+  "_marketplace_activation":150,
+  "_pack_essentiel_pct":100,"_pack_pro_pct":125,"_pack_partenaire_pct":160,
+};
+const GROUPS = {
+  base:["Authentification","Dashboard"],
+  business:["Gestion stock","Gestion ventes","Gestion dettes","Gestion clients","Rapports / statistiques"],
+  avancees:["Multi utilisateurs","Notifications","QR code","Scan produits"],
+  mobile:["App Android"],
+  extras:["Design premium","Multilingue","Mode hors-ligne"],
+};
+
+// Détails spécifiques par fonctionnalité pour enrichir le prompt
+const FEAT_DETAILS = {
+  "Authentification": "connexion sécurisée par email/mot de passe, gestion des sessions, déconnexion automatique",
+  "Dashboard": "tableau de bord principal avec indicateurs clés, statistiques en temps réel, graphiques d'activité",
+  "Gestion stock": "inventaire des produits/articles avec quantités, prix unitaire en DT, alertes de rupture de stock, historique des mouvements entrée/sortie",
+  "Gestion ventes": "enregistrement des ventes, calcul du total en DT, historique des transactions, chiffre d'affaires journalier et mensuel",
+  "Gestion dettes": "suivi des dettes clients et fournisseurs, montants en DT, dates d'échéance, statuts (payé/en attente), relances",
+  "Gestion clients": "fichier clients avec nom, téléphone (+216), adresse, historique des achats, notes",
+  "Rapports / statistiques": "rapports périodiques (jour/semaine/mois), graphiques d'évolution, top produits/clients, export ou impression",
+  "Multi utilisateurs": "plusieurs comptes avec rôles distincts (administrateur, employé, gérant), permissions par rôle, journal des actions",
+  "Notifications": "alertes en temps réel (stock faible, nouvelles commandes, rappels, événements importants)",
+  "QR code": "génération de QR codes pour produits, tickets ou accès, lecture de QR codes via caméra",
+  "Scan produits": "scan de codes-barres produits via caméra du smartphone pour identification et saisie rapide",
+  "App Android": "version mobile Android (PWA installable) pour accès depuis smartphone et tablette",
+  "Design premium": "interface moderne avec animations fluides, thème dark/light, composants UI professionnels",
+  "Multilingue": "interface disponible en français et en arabe, changement de langue en un clic",
+  "Mode hors-ligne": "fonctionnement sans connexion internet avec synchronisation automatique à la reconnexion",
+};
+
+let prices={}, selected=new Set(), complexity="simple", monetize=false;
+
+// ══════════════════════════════════════════════
+// PRICES
+// ══════════════════════════════════════════════
+function loadPrices(){
+  try{const s=JSON.parse(localStorage.getItem('ep5_prices')||'{}');prices={...DEFAULT_PRICES,...s};}
+  catch{prices={...DEFAULT_PRICES};}
+}
+loadPrices();
+
+function buildAdmin(){
+  const sections={
+    "— Fonctionnalités":Object.keys(DEFAULT_PRICES).filter(k=>!k.startsWith('_')),
+    "— Complexité":["_comp_moyenne","_comp_avancee"],
+    "— Maintenance":["_maint_min","_maint_max"],
+    "— Marketplace":["_marketplace_activation"],
+    "— Multiplicateurs packs":["_pack_essentiel_pct","_pack_pro_pct","_pack_partenaire_pct"],
+  };
+  const labels={
+    "_comp_moyenne":"Complexité Moyenne (+DT)","_comp_avancee":"Complexité Avancée (+DT)",
+    "_maint_min":"Maintenance min DT/mois","_maint_max":"Maintenance max DT/mois",
+    "_marketplace_activation":"Activation Marketplace (+DT)",
+    "_pack_essentiel_pct":"Pack Essentiel (% base)","_pack_pro_pct":"Pack Pro (% base)","_pack_partenaire_pct":"Pack Partenaire (% base)",
+  };
+  let html='';
+  Object.entries(sections).forEach(([title,keys])=>{
+    html+=`<div class="price-section-title">${title}</div>`;
+    html+=keys.map(k=>`<div class="pf"><label>${labels[k]||k}</label>
+      <input type="number" id="pi-${k.replace(/\W/g,'_')}" value="${prices[k]??0}" min="0"></div>`).join('');
+  });
+  document.getElementById('priceInputs').innerHTML=html;
+}
+function savePrices(){
+  Object.keys(DEFAULT_PRICES).forEach(k=>{
+    const el=document.getElementById('pi-'+k.replace(/\W/g,'_'));
+    if(el) prices[k]=Number(el.value)||0;
+  });
+  localStorage.setItem('ep5_prices',JSON.stringify(prices));
+  const b=document.querySelector('.btn-save');
+  if(b){b.textContent='✅ Sauvegardé !';setTimeout(()=>b.textContent='💾 Sauvegarder les prix',2200);}
+}
+
+/* ══ DOMAIN SELECTOR — moved to top ══ */
+function toggleAdmin(){
+  const p=document.getElementById('adminPanel'),b=document.getElementById('adminToggle');
+  p.classList.toggle('open')&&buildAdmin();
+  b.classList.toggle('open',p.classList.contains('open'));
+}
+
+// ══════════════════════════════════════════════
+// BUILD UI
+// ══════════════════════════════════════════════
+function buildGrids(){
+  Object.entries(GROUPS).forEach(([g,feats])=>{
+    document.getElementById('g-'+g).innerHTML=feats.map(f=>`
+      <div class="feat-item${selected.has(f)?' sel':''}" onclick="toggleFeat('${f}',this)">
+        <span class="feat-name">${f}</span>
+        <span class="feat-price">${prices[f]??0} DT</span>
+      </div>`).join('');
+  });
+}
+function updateCompLabels(){
+  document.getElementById('ex-simple').textContent='+0 DT';
+  document.getElementById('ex-moyenne').textContent='+'+(prices._comp_moyenne??100)+' DT';
+  document.getElementById('ex-avancee').textContent='+'+(prices._comp_avancee??300)+' DT';
+}
+
+// ══════════════════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════════════════
+function toggleFeat(name,el){
+  selected.has(name)?(selected.delete(name),el.classList.remove('sel')):(selected.add(name),el.classList.add('sel'));
+  calculate();
+  // Si le prompt est déjà affiché, le mettre à jour automatiquement
+  const ta=document.getElementById('promptTa');
+  const desc=document.getElementById('descInput').value.trim();
+  if(ta && ta.value && desc) ta.value=buildPrompt(desc);
+}
+function setComp(val,btn){
+  complexity=val;
+  document.querySelectorAll('.comp-btn').forEach(b=>b.classList.remove('act','simple','moyenne','avancee'));
+  btn.classList.add('act',val);calculate();
+  const ta=document.getElementById('promptTa');
+  const desc=document.getElementById('descInput').value.trim();
+  if(ta && ta.value && desc) ta.value=buildPrompt(desc);
+}
+function toggleMonetize(){
+  monetize=!monetize;
+  document.getElementById('monetizeToggle').classList.toggle('active',monetize);
+  document.getElementById('marketplaceAddon').classList.toggle('show',monetize);
+  document.getElementById('pro-mfeat').style.display=monetize?'flex':'none';
+  document.getElementById('market-price-pro').style.display=monetize?'block':'none';
+  if(monetize) calcRevenue();
+  calculate();
+  const ta=document.getElementById('promptTa');
+  const desc=document.getElementById('descInput').value.trim();
+  if(ta && ta.value && desc) ta.value=buildPrompt(desc);
+}
+function choosePack(el,name){
+  document.querySelectorAll('.pack').forEach(p=>p.classList.remove('chosen'));
+  el.classList.add('chosen');
+  const labels={essentiel:'🟢 Essentiel',pro:'🔵 Pro ⭐',partenaire:'🔴 Partenaire'};
+  sessionStorage.setItem('bz_pack',name);
+  showContinueBanner(name,labels[name]||name);
+}
+
+// ══════════════════════════════════════════════
+// CALCULATE
+// ══════════════════════════════════════════════
+function calculate(){
+  let base=0;
+  selected.forEach(f=>base+=prices[f]??0);
+  if(complexity==='moyenne') base+=prices._comp_moyenne??100;
+  if(complexity==='avancee') base+=prices._comp_avancee??300;
+  const n=selected.size;
+  if(n===0){document.getElementById('results').classList.remove('on');return;}
+  const weeks=Math.max(1,Math.round(n*0.8+(complexity==='simple'?0:complexity==='moyenne'?1:2)));
+  const delai=weeks<=1?'1 sem.':weeks<=4?weeks+' sem.':(Math.ceil(weeks/4))+' mois+';
+  const mMin=prices._maint_min??20,mMax=prices._maint_max??50;
+  const mktCost=monetize?(prices._marketplace_activation??150):0;
+  const tE=Math.round(base*(prices._pack_essentiel_pct??100)/100);
+  const tP=Math.round(base*(prices._pack_pro_pct??125)/100)+mktCost;
+  const tB=Math.round(base*(prices._pack_partenaire_pct??160)/100)+mktCost;
+  document.getElementById('results').classList.add('on');
+  document.getElementById('rTotal').textContent=base.toLocaleString()+' DT';
+  document.getElementById('rDelai').textContent=delai;
+  document.getElementById('rMaint').textContent=mMin+'–'+mMax+' DT';
+  document.getElementById('rMods').textContent=n;
+  document.getElementById('selTags').innerHTML=[...selected].map(f=>`<span class="sel-tag">${f}</span>`).join('');
+  document.getElementById('setup-essentiel').innerHTML=tE.toLocaleString()+' DT<span class="unit">setup</span>';
+  document.getElementById('monthly-essentiel').textContent='+ '+mMin+' DT / mois';
+  document.getElementById('setup-pro').innerHTML=tP.toLocaleString()+' DT<span class="unit">setup</span>';
+  document.getElementById('monthly-pro').textContent='+ '+mMin+'–'+mMax+' DT / mois';
+  document.getElementById('setup-partenaire').innerHTML=tB.toLocaleString()+' DT<span class="unit">setup</span>';
+  document.getElementById('monthly-partenaire').textContent='+ '+mMax+'–'+(mMax*2)+' DT / mois';
+}
+
+// ══════════════════════════════════════════════
+// REVENUE SIM
+// ══════════════════════════════════════════════
+function calcRevenue(){
+  const c=+document.getElementById('sliderClients').value;
+  const p=+document.getElementById('sliderPrice').value;
+  document.getElementById('valClients').textContent=c;
+  document.getElementById('valPrice').textContent=p+' DT';
+  const total=c*p,share=Math.round(total*.65),platform=total-share;
+  document.getElementById('rvTotal').textContent=total+' DT';
+  document.getElementById('rvClient').textContent=share+' DT';
+  document.getElementById('rvPlatform').textContent=platform+' DT';
+  document.getElementById('revExample').innerHTML=
+    `Si <strong>${c} entreprise${c>1?'s':''}</strong> utilisent votre app à <strong>${p} DT/mois</strong> → vous gagnez <strong style="color:var(--c-green)">${share} DT/mois</strong> passivement.`;
+}
+
+// ══════════════════════════════════════════════
+// BUILD PROMPT — 100% local, basé sur la description
+// ══════════════════════════════════════════════
+function buildPrompt(desc){
+  const feats = [...selected];
+  const comp = complexity==='simple'?'Simple (logique basique, peu de modules)'
+              :complexity==='moyenne'?'Moyenne (authentification, plusieurs modules liés)'
+              :'Avancée (multi-utilisateurs, logique métier complexe, nombreux modules)';
+
+  // Construire la section fonctionnalités avec détails
+  let featSection = '';
+  if(feats.length > 0){
+    featSection = feats.map(f=>{
+      const detail = FEAT_DETAILS[f] || '';
+      return `• ${f}${detail ? ' — '+detail : ''}`;
+    }).join('\n');
+  } else {
+    featSection = '• À définir selon la description ci-dessus';
+  }
+
+  // Détecter la langue souhaitée
+  const wantsArabic = /arab|arabe|عرب/i.test(desc);
+  const langNote = wantsArabic ? 'français et arabe (RTL support requis)' : 'français';
+
+  // Section monétisation
+  const monetizeSection = monetize
+    ? `\nMonétisation :
+• Prévoir un système d'abonnement mensuel pour pouvoir vendre l'application à d'autres entreprises du même secteur
+• Dashboard admin pour gérer les abonnés et les paiements
+• Isolation des données par client (multi-tenant)\n`
+    : '';
+
+  var _dom = (typeof selectedDomain !== 'undefined' ? selectedDomain : '') || (window.selectedDomain||'');
+  const domainLine = _dom ? ('\nSecteur : ' + _dom) : '';
+  return `Crée une application web complète basée sur le besoin suivant :
+
+━━━ DESCRIPTION DU CLIENT ━━━${domainLine}
+${desc}
+
+━━━ FONCTIONNALITÉS REQUISES ━━━
+${featSection}
+
+━━━ COMPLEXITÉ ━━━
+${comp}
+${monetizeSection}
+━━━ DONNÉES ET LOCALISATION ━━━
+• Tous les montants et prix en Dinar Tunisien (DT)
+• Interface en ${langNote}
+• Données de démonstration réalistes : prénoms tunisiens (Ahmed, Sami, Fatma, Mariem...), villes tunisiennes (Tunis, Sfax, Sousse...), numéros de téléphone format +216
+
+━━━ STACK TECHNIQUE ━━━
+• Fichier HTML unique et autonome — tout inclus : HTML + CSS + JS (aucune dépendance externe, aucun import npm)
+• Firebase Firestore pour la base de données en temps réel
+• Firebase Auth pour l'authentification sécurisée
+• Design moderne et professionnel : responsive mobile-first, mode dark/light activable, UI soignée
+• Compatible navigateur mobile (iPhone, Android)
+
+━━━ ÉCRANS À IMPLÉMENTER ━━━
+Crée tous les écrans nécessaires pour les fonctionnalités listées ci-dessus, adaptés au contexte décrit par le client. Chaque écran doit avoir une navigation claire et des formulaires fonctionnels avec validation.
+
+━━━ LIVRABLE ━━━
+Un seul fichier HTML complet, sans erreurs, prêt à ouvrir dans un navigateur et à déployer.`;
+}
+
+// ══════════════════════════════════════════════
+// GÉNÉRER LE PROMPT (bouton principal)
+// ══════════════════════════════════════════════
+function genererPrompt(){
+  const desc = document.getElementById('descInput').value.trim();
+  if(desc.length < 10){
+    document.getElementById('descInput').focus();
+    document.getElementById('descInput').style.borderColor='var(--c-rose)';
+    setTimeout(()=>document.getElementById('descInput').style.borderColor='',2000);
+    return;
+  }
+
+  // Mettre à jour le prompt
+  const prompt = buildPrompt(desc);
+
+  // Sauvegarder en session
+  sessionStorage.setItem('bz_domain', selectedDomain||'');
+  sessionStorage.setItem('bz_prompt', prompt);
+  sessionStorage.setItem('bz_features', JSON.stringify([...selected]));
+  sessionStorage.setItem('bz_complexity', complexity);
+  sessionStorage.setItem('bz_monetize', monetize?'1':'0');
+
+  // Afficher le panel
+  const panel = document.getElementById('promptPanel');
+  const ta = document.getElementById('promptTa');
+  ta.value = prompt;
+  panel.style.display = 'block';
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  // Calculer si fonctionnalités cochées
+  if(selected.size > 0) calculate();
+}
+
+// ══════════════════════════════════════════════
+// ACTIONS PROMPT
+// ══════════════════════════════════════════════
+function copyPrompt(btn){
+  const ta=document.getElementById('promptTa');
+  if(!ta) return;
+  navigator.clipboard.writeText(ta.value).then(()=>{
+    btn.textContent='✓ Copié !';
+    btn.style.background='rgba(16,185,129,.2)';
+    btn.style.borderColor='rgba(16,185,129,.4)';
+    btn.style.color='var(--c-green)';
+    setTimeout(()=>{
+      btn.textContent='📋 Copier le prompt';
+      btn.style.background='';btn.style.borderColor='';btn.style.color='';
+    },2200);
+  });
+}
+function ouvrirDans(target){
+  const prompt=document.getElementById('promptTa')?.value||'';
+  if(!prompt)return;
+  const urls={
+    claude:'https://claude.ai/new?q='+encodeURIComponent(prompt),
+    chatgpt:'https://chat.openai.com/?q='+encodeURIComponent(prompt)
+  };
+  window.open(urls[target],'_blank');
+}
+
+// ══════════════════════════════════════════════
+// CONTINUE BANNER
+// ══════════════════════════════════════════════
+function showContinueBanner(pack,label){
+  let banner=document.getElementById('continueBanner');
+  if(!banner){
+    banner=document.createElement('div');
+    banner.id='continueBanner';
+    Object.assign(banner.style,{
+      position:'fixed',bottom:'0',left:'0',right:'0',zIndex:'999',
+      background:'rgba(8,12,24,.96)',borderTop:'1px solid rgba(108,143,255,.3)',
+      backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',
+      padding:'14px 22px',display:'flex',alignItems:'center',
+      justifyContent:'space-between',gap:'14px',flexWrap:'wrap',
+      animation:'bsUp .35s cubic-bezier(.34,1.3,.64,1)'
+    });
+    document.body.appendChild(banner);
+    const s=document.createElement('style');
+    s.textContent='@keyframes bsUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}';
+    document.head.appendChild(s);
+  }
+  const colors={essentiel:'#34d399',pro:'#6c8fff',partenaire:'#f43f5e'};
+  const col=colors[pack]||'#6c8fff';
+  banner.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:42px;height:42px;border-radius:11px;background:${col}22;border:1px solid ${col}55;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${label.split(' ')[0]}</div>
+      <div>
+        <div style="font-weight:800;font-size:.9rem;color:#f0efff">Pack <span style="color:${col}">${label}</span> sélectionné</div>
+        <div style="font-size:.75rem;color:rgba(220,218,255,.5);margin-top:2px">💳 Paiement uniquement après validation de votre démo</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;flex-shrink:0">
+      <button onclick="document.getElementById('continueBanner').remove();sessionStorage.removeItem('bz_pack')"
+        style="padding:9px 16px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(220,218,255,.6);font-size:.8rem;cursor:pointer;font-family:inherit">Annuler</button>
+      <button onclick="goToClient('${pack}')"
+        style="padding:9px 22px;border-radius:9px;border:none;background:linear-gradient(135deg,${col},${col}bb);color:#fff;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 18px ${col}55;font-family:inherit">
+        Commencer ma demande →</button>
+    </div>`;
+}
+
+function goToClient(pack){
+  const desc=document.getElementById('descInput').value.trim();
+  const prompt=sessionStorage.getItem('bz_prompt')||buildPrompt(desc||'Application sur mesure');
+  // Calculate price for selected pack
+  let priceBase=0;
+  selected.forEach(f=>priceBase+=prices[f]??0);
+  if(complexity==='moyenne')priceBase+=prices._comp_moyenne??100;
+  if(complexity==='avancee')priceBase+=prices._comp_avancee??300;
+  const priceMkt=monetize?(prices._marketplace_activation??150):0;
+  const pricePct={essentiel:prices._pack_essentiel_pct??100,pro:prices._pack_pro_pct??125,partenaire:prices._pack_partenaire_pct??160};
+  const estimatedPrice=Math.round(priceBase*(pricePct[pack]||100)/100)+(pack!=='essentiel'?priceMkt:0);
+  // Save all data to sessionStorage
+  sessionStorage.setItem('bz_pack',pack);
+  sessionStorage.setItem('bz_prompt',prompt);
+  sessionStorage.setItem('bz_features',JSON.stringify([...selected]));
+  sessionStorage.setItem('bz_complexity',complexity||'simple');
+  sessionStorage.setItem('bz_monetize',monetize?'1':'0');
+  sessionStorage.setItem('bz_domain',(window.selectedDomain||selectedDomain||''));
+  sessionStorage.setItem('bz_estimatedPrice',estimatedPrice>0?estimatedPrice+'':0);
+  // Build client URL from current location (works on GitHub Pages with any subfolder)
+  const base=window.location.href.substring(0,window.location.href.lastIndexOf('/')+1);
+  const clientUrl=base+'client.html?pack='+encodeURIComponent(pack);
+  console.log('Navigating to:', clientUrl);
+  // Navigate — handle both iframe and standalone
+  try{
+    if(window.top&&window.top!==window){
+      // Inside iframe: postMessage to parent then navigate top
+      try{window.parent.postMessage({type:'bz_pack_chosen',pack},'*');}catch(e){}
+      window.top.location.href=clientUrl;
+    }else{
+      // Standalone page
+      window.location.href=clientUrl;
+    }
+  }catch(e){
+    // Fallback: navigate current window
+    window.location.href='client.html?pack='+encodeURIComponent(pack);
+  }
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.getElementById('descInput').addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='Enter') genererPrompt();
+});
+
+buildGrids(); updateCompLabels(); calcRevenue();
+
+// Firebase Auth
+(function(){
+  try{
+    const FC={apiKey:"AIzaSyC3bwhZRIksakjHjmJ1j_baBJjFV3GLG7k",authDomain:"bizflow-5b1e2.firebaseapp.com",projectId:"bizflow-5b1e2",appId:"1:788764741062:web:0353d4bac230a3e22b36c7"};
+    firebase.initializeApp(FC);
+    firebase.auth().onAuthStateChanged(u=>{
+      if(!u||document.getElementById('authBadge'))return;
+      const name=(u.displayName||u.email||'').split(' ')[0]||'Client';
+      const badge=document.createElement('div');
+      badge.id='authBadge';
+      badge.style.cssText='position:fixed;top:14px;right:14px;z-index:800;display:flex;align-items:center;gap:8px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:11px;padding:7px 13px;font-size:.76rem;color:#34d399;cursor:pointer;backdrop-filter:blur(12px)';
+      badge.innerHTML='<span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6c8fff,#b07cff);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff">'+(name[0]||'C').toUpperCase()+'</span><span style="font-weight:700">'+name+'</span><span style="opacity:.55"> · connecté</span>';
+      badge.onclick=()=>window.location.href='client.html';
+      document.body.appendChild(badge);
+    });
+  }catch(e){console.warn('Firebase:',e)}
+})();
+
+// Restore pack
+(function(){
+  const saved=new URLSearchParams(location.search).get('pack')||sessionStorage.getItem('bz_pack');
+  if(!saved)return;
+  sessionStorage.setItem('bz_pack',saved);
+  const labels={essentiel:'🟢 Essentiel',pro:'🔵 Pro ⭐',partenaire:'🔴 Partenaire'};
+  window.addEventListener('DOMContentLoaded',()=>{
+    const el=document.querySelector('.pack.'+saved);
+    if(el){el.classList.add('chosen');showContinueBanner(saved,labels[saved]||saved);}
+  });
+})();
+</script>
+
+<script>
+/* ══ HIVEAPP SOUND ENGINE v4 — Ultra Light ══
+   Single ultra-fine click • No scroll sound
+   Pure Web Audio API — imperceptible but present
+════════════════════════════════════════════════ */
+(function(){
+  var ctx=null,muted=false;
+
+  function ac(){
+    if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+    if(ctx.state==='suspended')ctx.resume().catch(function(){});
+    return ctx;
+  }
+
+  /* Ultra-light single click — barely perceptible */
+  function playClick(strong){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    var vol=strong?0.045:0.025;
+    // Noise transient (mechanical tap)
+    var buf=a.createBuffer(1,Math.floor(a.sampleRate*0.035),a.sampleRate);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){
+      d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,10)*vol*8;
+    }
+    var src=a.createBufferSource();src.buffer=buf;
+    var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3500;f.Q.value=1.2;
+    var g=a.createGain();
+    src.connect(f);f.connect(g);g.connect(a.destination);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.032);
+    src.start(t);src.stop(t+0.035);
+  }
+
+  /* Notification chime (3 notes, for new message) */
+  function playNotif(){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    [880,1047,1319].forEach(function(freq,i){
+      var o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0,t+i*0.09);
+      g.gain.linearRampToValueAtTime(0.055,t+i*0.09+0.015);
+      g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.18);
+      o.start(t+i*0.09);o.stop(t+i*0.09+0.19);
+    });
+  }
+
+  /* Single confirmation tone */
+  function playSuccess(){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    [523,659,784].forEach(function(freq,i){
+      var o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0,t+i*0.06);
+      g.gain.linearRampToValueAtTime(0.06,t+i*0.06+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+i*0.06+0.25);
+      o.start(t+i*0.06);o.stop(t+i*0.06+0.26);
+    });
+  }
+
+  /* Click listener — ALL clickable elements */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button,a[href],.filter-btn,.fb,.nav-tab,.tab,.pack,.proj-item,.client-item,.pay-method,.app-card,.sb-item,.demo-item');
+    if(!t||t.id==='soundToggle')return;
+    var txt=(t.textContent||'').toLowerCase();
+    var isStrong=txt.match(/confirm|valid|envo|payer|créer|démarrer|commencer|obtenir|lancer/);
+    if(isStrong)playSuccess();
+    else playClick(false);
+  },{passive:true});
+
+  /* Public API */
+  window.HiveSound={click:playClick,notif:playNotif,success:playSuccess,
+    mute:function(){muted=true;},unmute:function(){muted=false;},
+    toggle:function(){muted=!muted;return !muted;}};
+  window.BizSound=window.HiveSound;
+
+  /* Mute button */
+  window.addEventListener('DOMContentLoaded',function(){
+    var btn=document.createElement('button');
+    btn.id='soundToggle';
+    btn.innerHTML='<i class="ph-bold ph-speaker-simple-high"></i>';
+    btn.title='Son';
+    btn.style.cssText='position:fixed;bottom:18px;right:18px;z-index:9999;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(7,7,26,.8);color:rgba(255,255,255,.5);font-size:.88rem;cursor:pointer;backdrop-filter:blur(12px);transition:all .2s;display:flex;align-items:center;justify-content:center;padding:0';
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=window.HiveSound.toggle();
+      btn.innerHTML=on?'<i class="ph-bold ph-speaker-simple-high"></i>':'<i class="ph-bold ph-speaker-simple-slash"></i>';
+      btn.style.color=on?'rgba(255,255,255,.5)':'rgba(255,255,255,.2)';
+    });
+    document.body.appendChild(btn);
+    document.body.addEventListener('click',function(){ac();},{once:true,passive:true});
+  });
+})();
+</script>
+</body>
+</html>

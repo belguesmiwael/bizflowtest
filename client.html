@@ -1,0 +1,3079 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BizFlow TN — Mon Espace</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<style>
+/* ══ VARIABLES ══ */
+:root{
+  --bg:#03030d;--bg2:#07071a;--bg3:#0d0d24;
+  --sf:rgba(255,255,255,.04);--sf2:rgba(255,255,255,.07);--sf3:rgba(255,255,255,.12);
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);--bd3:rgba(255,255,255,.22);
+  --ac:#5c8eff;--ac2:#a78bfa;--ac3:#34d399;
+  --glow:rgba(92,142,255,.22);
+  --tx:#f0efff;--mu:rgba(200,198,240,.55);--mu2:rgba(200,198,240,.22);
+  --red:#f87171;--green:#34d399;--yellow:#fbbf24;--orange:#fb923c;
+  --topbar-h:55px;
+}
+[data-theme=light]{
+  --bg:#f4f4ff;--bg2:#ebebff;--bg3:#fff;
+  --sf:rgba(255,255,255,.7);--sf2:rgba(255,255,255,.9);--sf3:#fff;
+  --bd:rgba(0,0,60,.07);--bd2:rgba(0,0,60,.13);--bd3:rgba(0,0,60,.2);
+  --tx:#080820;--mu:rgba(30,30,100,.55);--mu2:rgba(30,30,100,.22);
+  --ac:#3d6bff;--ac2:#6d28d9;--glow:rgba(61,107,255,.18);
+  --red:#dc2626;--green:#059669;--yellow:#d97706;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bd3);border-radius:2px}
+::-webkit-scrollbar-track{background:transparent}
+/* mesh */
+.mesh{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);animation:oa 20s ease-in-out infinite alternate}
+.orb1{width:600px;height:600px;top:-180px;right:-100px;background:#4f7bff;opacity:.12;animation-duration:24s}
+.orb2{width:500px;height:500px;bottom:-100px;left:-80px;background:#9d63ff;opacity:.1;animation-duration:30s;animation-direction:alternate-reverse}
+.orb3{width:350px;height:350px;top:50%;left:40%;background:#3dd9ac;opacity:.06;animation-duration:18s;animation-delay:-8s}
+@keyframes oa{0%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-15px) scale(1.03)}100%{transform:translate(-10px,25px) scale(.97)}}
+/* proto */
+#protoWarn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,3,13,.97);align-items:center;justify-content:center;padding:20px}
+.pw-card{background:var(--sf2);border:1px solid rgba(248,113,113,.3);border-radius:18px;padding:28px;max-width:420px;width:100%;text-align:center}
+.pw-card h2{color:var(--red);margin:10px 0 8px;font-size:1rem}
+.pw-card p{font-size:.78rem;color:var(--mu)}
+.pw-cmd{background:rgba(0,0,0,.5);border-radius:6px;padding:6px 11px;font-family:monospace;font-size:.74rem;color:var(--green);margin:4px 0;text-align:left}
+/* views */
+#authView,#dashView{position:relative;z-index:1}
+#authView{display:none;min-height:100vh;overflow-y:auto;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+#dashView{display:none;height:100vh;flex-direction:column}
+/* ══ AUTH ══ */
+.auth-wrap{width:100%;max-width:410px}
+.auth-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;text-align:center;margin-bottom:18px}
+.auth-logo span{color:var(--ac)}
+.auth-card{background:var(--sf2);border:1px solid var(--bd2);border-radius:22px;padding:26px;backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.auth-card h2{font-size:1rem;font-weight:800;text-align:center;margin-bottom:4px}
+.auth-card .sub{font-size:.78rem;color:var(--mu);text-align:center;margin-bottom:16px;line-height:1.6}
+.tabs{display:flex;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:3px;margin-bottom:15px}
+.tab{flex:1;padding:7px 4px;border:none;border-radius:7px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;background:none;color:var(--mu)}
+.tab.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px var(--glow)}
+.panel{display:none}.panel.on{display:block}
+.fg{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.fg label{font-size:.63rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.fg input{padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:.87rem;outline:none;transition:all .2s;width:100%}
+.fg input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.ph-row{display:flex;gap:7px}
+.ph-pfx{padding:10px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);font-size:.83rem;font-weight:700;white-space:nowrap;color:var(--tx)}
+.btn-main{width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;transition:all .25s;box-shadow:0 5px 18px var(--glow);margin-top:2px}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 26px var(--glow)}
+.btn-main:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--sf2);border:1px solid var(--bd2);border-radius:10px;padding:11px;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;margin-bottom:11px}
+.btn-google:hover{border-color:rgba(66,133,244,.4)}.btn-google:disabled{opacity:.5;cursor:not-allowed}
+.btn-google svg{width:18px;height:18px;flex-shrink:0}
+.otp-row{display:flex;gap:6px;justify-content:center;margin:11px 0}
+.ob{width:40px;height:48px;border-radius:9px;border:1.5px solid var(--bd2);background:var(--sf);color:var(--tx);font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;text-align:center;outline:none;transition:all .2s}
+.ob:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}.ob.ok{border-color:var(--ac);background:rgba(92,142,255,.08)}
+.msg{padding:9px 11px;border-radius:7px;font-size:.77rem;margin-bottom:9px;line-height:1.5;display:none}
+.msg.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.22);color:var(--red);display:block}
+.msg.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.22);color:var(--green);display:block}
+.sp{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back-ln{display:block;text-align:center;font-size:.72rem;color:var(--mu);cursor:pointer;margin-top:7px}
+.resend-b{background:none;border:none;color:var(--ac);font-size:.73rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+.resend-b:disabled{opacity:.4;cursor:not-allowed}
+.etabs{display:flex;background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:3px;gap:3px;margin-bottom:11px}
+.etab{flex:1;padding:6px 4px;border:none;border-radius:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .2s;background:none;color:var(--mu)}
+.etab.on{background:var(--ac);color:#fff}
+#recaptcha-container{min-height:0}
+/* ══ TOPBAR ══ */
+.topbar{height:var(--topbar-h);background:rgba(3,3,13,.9);border-bottom:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;backdrop-filter:blur(20px);position:sticky;top:0;z-index:100}
+[data-theme=light] .topbar{background:rgba(244,244,255,.92)}
+.tbl{font-family:'Syne',sans-serif;font-weight:800;font-size:.97rem;display:flex;align-items:center;gap:8px}
+.tbl-icon{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0}
+.tbl em{color:var(--ac);font-style:normal}
+.tbr{display:flex;align-items:center;gap:7px}
+.ibtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--tx);transition:all .2s}
+.ibtn:hover{border-color:var(--ac);color:var(--ac)}
+.uchip{display:flex;align-items:center;gap:5px;background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:4px 8px 4px 4px}
+.uav{width:22px;height:22px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.uavfb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.74rem;color:#fff;flex-shrink:0}
+.unm{font-size:.77rem;font-weight:600;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sout{font-size:.72rem;color:var(--mu);background:none;border:1px solid var(--bd);border-radius:7px;padding:4px 9px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;white-space:nowrap}
+.sout:hover{color:var(--red);border-color:rgba(248,113,113,.4)}
+/* ══ DASH LAYOUT ══ */
+.dash-body{display:grid;grid-template-columns:280px 1fr 300px;height:calc(100vh - var(--topbar-h));overflow:hidden}
+/* LEFT */
+.dash-left{border-right:1px solid var(--bd);display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;min-height:0}
+.dl-scroll{padding:14px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+/* No lead */
+.no-lead-card{background:linear-gradient(135deg,rgba(92,142,255,.09),rgba(167,139,250,.05));border:1px solid rgba(92,142,255,.18);border-radius:14px;padding:22px 16px;text-align:center}
+.no-lead-card .nl-icon{font-size:2.5rem;margin-bottom:10px}
+.no-lead-card h3{font-size:.9rem;font-weight:800;margin-bottom:5px}
+.no-lead-card p{font-size:.76rem;color:var(--mu);margin-bottom:16px;line-height:1.6}
+.btn-go-est{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:.84rem;text-decoration:none;box-shadow:0 4px 14px var(--glow);transition:all .22s}
+.btn-go-est:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--glow)}
+.btn-go-mkt{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);color:var(--tx);font-family:'Syne',sans-serif;font-weight:800;font-size:.84rem;text-decoration:none;transition:all .2s}
+.btn-go-mkt:hover{border-color:var(--ac2);background:var(--sf3)}
+/* Profile strip */
+.profile-strip{display:flex;align-items:center;gap:9px;padding:12px 13px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.profile-av-sm{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--ac)}
+.profile-av-fb-sm{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;color:#fff;flex-shrink:0;border:2px solid var(--ac)}
+.profile-strip-info{flex:1;min-width:0}
+.profile-name-sm{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-email-sm{font-size:.66rem;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-new-proj{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;text-decoration:none;flex-shrink:0;box-shadow:0 2px 8px var(--glow);transition:all .2s}
+.btn-new-proj:hover{transform:scale(1.1)}
+/* Projects list */
+.projects-header{display:flex;align-items:center;justify-content:space-between;padding:8px 13px 5px;flex-shrink:0}
+.projects-header span{font-size:.68rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.proj-count{background:var(--ac);color:#fff;font-size:.58rem;padding:1px 6px;border-radius:7px;font-weight:700}
+.projects-list{overflow-y:auto;flex:1}
+.proj-item{padding:11px 13px;border-bottom:1px solid var(--bd);cursor:pointer;transition:all .18s;position:relative}
+.proj-item:hover{background:var(--sf)}
+.proj-item.active{background:rgba(92,142,255,.09);border-left:2px solid var(--ac)}
+.proj-item.active .pi-name{color:var(--ac)}
+.pi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+.pi-name{font-size:.82rem;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi-date{font-size:.62rem;color:var(--mu2);flex-shrink:0}
+.pi-pack{font-size:.65rem;font-weight:700;margin-bottom:3px}
+.pi-status{display:inline-flex;align-items:center;padding:2px 7px;border-radius:8px;font-size:.62rem;font-weight:700}
+.pi-unread{position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.s-new{background:rgba(92,142,255,.12);color:var(--ac)}
+.s-contacted{background:rgba(167,139,250,.12);color:var(--ac2)}
+.s-demo{background:rgba(251,191,36,.15);color:var(--yellow)}
+.s-validated{background:rgba(52,211,153,.15);color:var(--green)}
+.s-payment_requested,.s-payment_confirmed{background:rgba(251,191,36,.15);color:var(--yellow)}
+.s-converted,.s-closed{background:rgba(52,211,153,.1);color:var(--green)}
+/* Profile card (no-lead) */
+.profile-card{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:13px;display:flex;align-items:center;gap:10px}
+.profile-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--ac);flex-shrink:0;object-fit:cover}
+.profile-av-fb{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:#fff;flex-shrink:0;border:2px solid var(--ac)}
+.profile-name{font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem}
+.profile-email{font-size:.67rem;color:var(--mu)}
+/* ══ CENTER ══ */
+.dash-center{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0;background:var(--bg)}
+/* Status card */
+.status-card{background:var(--sf2);border:1px solid var(--bd2);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.status-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sc-title{font-size:.88rem;font-weight:800;line-height:1.3}
+.sc-sub{font-size:.67rem;color:var(--mu);margin-top:2px}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:12px;font-size:.66rem;font-weight:700;white-space:nowrap;flex-shrink:0}
+.pn{background:rgba(92,142,255,.12);color:var(--ac);border:1px solid rgba(92,142,255,.2)}
+.pc{background:rgba(167,139,250,.12);color:var(--ac2);border:1px solid rgba(167,139,250,.2)}
+.pd{background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.2)}
+.pv{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.px{background:rgba(255,255,255,.05);color:var(--mu);border:1px solid var(--bd)}
+.ppay{background:rgba(251,191,36,.15);color:var(--yellow);border:1px solid rgba(251,191,36,.28)}
+.prog-steps{display:flex;position:relative}
+.prog-line{position:absolute;top:13px;left:13px;right:13px;height:2px;background:var(--bd)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:1px;transition:width .9s cubic-bezier(.34,1.56,.64,1)}
+.ps{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
+.psd{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;transition:all .4s}
+.psl{font-size:.57rem;color:var(--mu);text-align:center;line-height:1.3}
+.ps.done .psd{background:var(--ac);border-color:var(--ac);color:#fff}
+.ps.act .psd{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff;box-shadow:0 0 12px var(--glow);animation:ppulse 2s infinite}
+.ps.done .psl,.ps.act .psl{color:var(--tx)}
+@keyframes ppulse{0%,100%{box-shadow:0 0 10px var(--glow)}50%{box-shadow:0 0 20px var(--glow)}}
+/* Payment banner */
+.pay-banner{background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(251,191,36,.05));border:1px solid rgba(251,191,36,.3);border-radius:13px;padding:14px 16px;display:none}
+.pay-banner.on{display:block!important;animation:fadeIn .3s ease}
+#payPaidBanner.on{display:block!important;animation:fadeIn .3s ease}
+.pb-title{font-size:.82rem;font-weight:800;color:var(--yellow);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.pb-desc{font-size:.75rem;color:var(--mu);line-height:1.6;margin-bottom:10px}
+.btn-pay{padding:9px 17px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .22s;box-shadow:0 4px 12px rgba(251,191,36,.3)}
+.btn-pay:hover{transform:translateY(-1px)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Detail card */
+.detail-card{background:var(--sf2);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+.dc-hd{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;font-size:.81rem;font-weight:700}
+.dc-hd:hover{background:var(--sf)}
+.dc-arrow{font-size:.72rem;color:var(--mu);transition:transform .25s}
+.dc-arrow.open{transform:rotate(180deg)}
+.dc-bd{padding:12px 14px}
+.detail-row{display:flex;gap:7px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.detail-row:last-child{border-bottom:none}
+.dk{font-size:.64rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;min-width:76px;flex-shrink:0;padding-top:1px}
+.dv{font-size:.77rem;color:var(--tx);flex:1}
+.feat-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.feat-tag{background:rgba(92,142,255,.1);border:1px solid rgba(92,142,255,.15);border-radius:5px;padding:2px 6px;font-size:.63rem;color:var(--ac);font-weight:600}
+/* Demos */
+.demos-wrap{background:var(--sf2);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+.demos-hd{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.demos-hd h3{font-size:.81rem;font-weight:800;display:flex;align-items:center;gap:7px}
+.demo-cnt{background:var(--ac);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:8px;font-weight:700}
+.demo-item{padding:12px 14px;border-bottom:1px solid var(--bd);animation:fadeIn .25s ease}
+.demo-item:last-child{border-bottom:none}
+.demo-item.latest{background:rgba(92,142,255,.04)}
+.demo-item.approved{background:rgba(52,211,153,.04)}
+.di-ver{font-size:.63rem;font-weight:800;color:var(--ac);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.di-msg{font-size:.77rem;color:var(--tx);margin-bottom:3px;line-height:1.5}
+.di-date{font-size:.62rem;color:var(--mu2);margin-bottom:8px}
+.di-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-test{display:inline-flex;align-items:center;gap:5px;background:var(--ac);color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:.75rem;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.btn-test:hover{transform:translateY(-1px);box-shadow:0 4px 14px var(--glow)}
+.btn-approve{display:inline-flex;align-items:center;gap:5px;background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.25);padding:6px 12px;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.btn-approve:hover{background:rgba(52,211,153,.2)}
+.btn-improve{display:inline-flex;align-items:center;gap:5px;background:rgba(251,191,36,.1);color:var(--yellow);border:1px solid rgba(251,191,36,.22);padding:6px 12px;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.final-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);border-radius:6px;padding:2px 7px;font-size:.65rem;font-weight:700;color:var(--green)}
+.locked-badge{font-size:.72rem;color:var(--mu);padding:4px 9px;border-radius:7px;border:1px solid var(--bd);display:inline-flex;align-items:center;gap:4px}
+.modif-counter{font-size:.67rem;color:var(--mu)}
+.modif-counter.warn{color:var(--yellow)}
+.modif-counter.blocked{color:var(--red)}
+.modif-warn{font-size:.63rem;color:var(--yellow);padding:2px 6px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);border-radius:5px}
+/* Await */
+.await-card{text-align:center;padding:28px 16px;background:var(--sf2);border:1px solid var(--bd);border-radius:13px}
+.await-icon{font-size:2.4rem;margin-bottom:10px}
+.await-title{font-size:.88rem;font-weight:800;margin-bottom:5px}
+.await-sub{font-size:.76rem;color:var(--mu);line-height:1.7}
+/* ══ CHAT ══ */
+.dash-right{border-left:1px solid var(--bd);display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;min-height:0}
+.chat-hd{padding:12px 14px;border-bottom:1px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.chat-hd h3{font-size:.81rem;font-weight:800}
+.chat-hd-sub{font-size:.67rem;color:var(--mu);margin-top:1px}
+.chat-unread{background:var(--red);color:#fff;font-size:.59rem;font-weight:800;padding:2px 6px;border-radius:7px;display:none}
+.chat-unread.on{display:inline-block}
+.chat-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;min-height:0;scroll-behavior:smooth;overscroll-behavior:contain}
+.chat-empty{text-align:center;padding:28px 12px;color:var(--mu);font-size:.77rem;line-height:1.7}
+.bubble{max-width:86%;display:flex;flex-direction:column;gap:2px;animation:bpop .2s ease}
+@keyframes bpop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bubble.mine{align-self:flex-end}
+.bubble.theirs{align-self:flex-start}
+.bubble-body{padding:8px 11px;border-radius:12px;font-size:.79rem;line-height:1.55;word-break:break-word}
+.mine .bubble-body{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-bottom-right-radius:3px}
+.theirs .bubble-body{background:var(--sf2);border:1px solid var(--bd2);border-bottom-left-radius:3px}
+.bubble-meta{font-size:.6rem;color:var(--mu2);padding:0 3px}
+.mine .bubble-meta{text-align:right}
+.sys-msg{align-self:center;font-size:.67rem;color:var(--mu);padding:3px 10px;background:var(--sf);border-radius:14px;border:1px solid var(--bd);text-align:center;max-width:92%}
+.demo-bubble{background:linear-gradient(135deg,rgba(92,142,255,.08),rgba(167,139,250,.05));border:1px solid rgba(92,142,255,.2);border-radius:12px;padding:11px 13px;max-width:94%;align-self:flex-start;animation:bpop .2s ease}
+.demo-bubble.approved{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.04)}
+.demo-bubble.final{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.06);border-top:2px solid var(--green)}
+.db-ver{font-size:.62rem;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.db-msg{font-size:.78rem;color:var(--tx);margin-bottom:3px;line-height:1.5}
+.db-date{font-size:.61rem;color:var(--mu2);margin-bottom:7px}
+.db-actions{display:flex;gap:6px;flex-wrap:wrap}
+.pay-bubble{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:8px 12px;max-width:94%;align-self:flex-start;font-size:.77rem;color:var(--yellow);animation:bpop .2s ease}
+.approval-bubble{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 12px;max-width:94%;align-self:flex-start;font-size:.77rem;color:var(--green);animation:bpop .2s ease}
+.msg-img{max-width:175px;border-radius:8px;margin-top:3px;cursor:pointer;border:1px solid var(--bd);display:block}
+.voice-row{display:flex;align-items:center;gap:7px;padding:6px 9px;background:var(--sf);border-radius:9px;border:1px solid var(--bd)}
+.vplay{width:24px;height:24px;border-radius:50%;border:none;background:var(--ac);color:#fff;cursor:pointer;font-size:.68rem;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.vdur{font-size:.66rem;color:var(--mu)}
+.chat-input-wrap{padding:10px 11px;border-top:1px solid var(--bd);flex-shrink:0}
+.chat-extras{display:flex;gap:5px;margin-bottom:6px;align-items:center}
+.extra-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mu);transition:all .2s}
+.extra-btn:hover{border-color:var(--ac);color:var(--ac)}
+.extra-btn.rec{background:rgba(248,113,113,.12);border-color:var(--red);color:var(--red);animation:precord 1s infinite}
+@keyframes precord{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.3)}50%{box-shadow:0 0 0 4px rgba(248,113,113,0)}}
+.rec-timer{font-size:.67rem;color:var(--red);display:none;align-items:center;gap:3px}
+.chat-row{display:flex;gap:6px;align-items:flex-end}
+.chat-ta{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;outline:none;resize:none;line-height:1.5;max-height:80px;min-height:34px;transition:border-color .2s}
+.chat-ta:focus{border-color:var(--ac)}
+.send-btn{width:32px;height:32px;border-radius:8px;border:none;background:var(--ac);color:#fff;cursor:pointer;font-size:.9rem;flex-shrink:0;transition:all .2s;box-shadow:0 3px 10px var(--glow);display:flex;align-items:center;justify-content:center}
+.send-btn:hover{transform:translateY(-1px)}
+/* ══ OVERLAYS ══ */
+#demoOv{position:fixed;inset:0;z-index:1000;display:none;background:rgba(3,3,13,.93);backdrop-filter:blur(18px);flex-direction:column}
+#demoOv.open{display:flex;animation:ovfade .2s ease}
+@keyframes ovfade{from{opacity:0}to{opacity:1}}
+.ov-hd{padding:11px 16px;background:rgba(7,7,26,.96);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:10px}
+.ov-hd h3{font-size:.87rem;font-weight:800}
+.ov-ver-badge{font-size:.65rem;background:rgba(92,142,255,.15);border:1px solid rgba(92,142,255,.25);color:var(--ac);padding:3px 8px;border-radius:8px;font-weight:700}
+.btn-ov-approve{padding:7px 14px;border-radius:9px;border:none;background:var(--green);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.79rem;cursor:pointer;transition:all .2s}
+.btn-ov-improve{padding:7px 14px;border-radius:9px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.1);color:var(--yellow);font-family:'Syne',sans-serif;font-weight:800;font-size:.79rem;cursor:pointer}
+.btn-ov-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;color:var(--mu);font-size:.88rem;display:flex;align-items:center;justify-content:center}
+.ov-frame{flex:1;border:none;width:100%;display:block}
+.ov-improve-bar{display:none;padding:10px 16px;background:rgba(7,7,26,.96);border-top:1px solid var(--bd);flex-shrink:0;gap:8px;align-items:flex-end}
+.ov-improve-bar.open{display:flex;animation:fadeIn .2s ease}
+.ov-ta{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:.79rem;outline:none;resize:none;min-height:34px;max-height:70px;transition:border-color .2s}
+.ov-ta:focus{border-color:var(--yellow)}
+.btn-ov-send{padding:8px 14px;border-radius:9px;border:none;background:var(--yellow);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.77rem;cursor:pointer}
+/* Payment overlay */
+#payOv{position:fixed;inset:0;z-index:2000;display:none;background:rgba(3,3,13,.95);backdrop-filter:blur(22px);align-items:center;justify-content:center;padding:16px}
+#payOv.open{display:flex;animation:ovfade .2s ease}
+.pay-card{background:var(--bg3,var(--bg2));border:1px solid var(--bd2);border-radius:20px;padding:26px;max-width:400px;width:100%;position:relative;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.pay-card h2{font-size:1rem;font-weight:800;text-align:center;margin-bottom:4px}
+.pay-sub{font-size:.76rem;color:var(--mu);text-align:center;margin-bottom:16px;line-height:1.6}
+.pay-amount{text-align:center;padding:11px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.18);border-radius:9px;margin-bottom:14px}
+.pa-price{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--green)}
+.pa-lbl{font-size:.67rem;color:var(--mu);margin-top:2px}
+.pay-methods{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.pay-method{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;border:1px solid var(--bd2);background:var(--sf);cursor:pointer;transition:all .2s}
+.pay-method:hover{border-color:var(--ac)}.pay-method.sel{border-color:var(--green);background:rgba(52,211,153,.07)}
+.pm-icon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0}
+.pm-name{font-weight:700;font-size:.82rem}
+.pm-desc{font-size:.67rem;color:var(--mu);margin-top:1px}
+.btn-pay-confirm{width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--green),#059669);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:all .22s;box-shadow:0 5px 16px rgba(52,211,153,.3)}
+.btn-pay-confirm:hover{transform:translateY(-1px)}
+.pay-close{position:absolute;top:11px;right:11px;width:27px;height:27px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:.84rem}
+/* loading */
+.lv{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:32px;color:var(--mu);font-size:.78rem}
+.splg{width:28px;height:28px;border:2.5px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+/* toast */
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%) translateY(50px);z-index:9999;background:var(--bg2);border:1px solid var(--bd2);border-radius:10px;padding:10px 15px;font-size:.79rem;color:var(--tx);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.suc{border-left:3px solid var(--green)}
+.toast.err{border-left:3px solid var(--red)}
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  html,body{height:auto;overflow:auto}
+  #dashView{height:auto}
+  .dash-body{grid-template-columns:1fr;height:auto;overflow:visible}
+  .dash-left{max-height:340px;border-right:none;border-bottom:1px solid var(--bd)}
+  .dash-center{height:auto;min-height:300px}
+  .dash-right{height:420px;border-left:none;border-top:1px solid var(--bd)}
+  #centerEmpty{min-height:120px}
+}
+@media(max-width:600px){
+  .topbar{padding:0 11px}
+  .unm{display:none}
+  .ov-hd{padding:9px 11px}
+  .btn-ov-approve,.btn-ov-improve{font-size:.72rem;padding:6px 10px}
+}
+
+
+/* ── DOT GRID ── */
+.dot-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,#000 30%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,#000 30%,transparent 100%);
+}
+.glow-line{position:fixed;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(92,142,255,.5) 40%,rgba(167,139,250,.55) 60%,transparent);z-index:2;pointer-events:none;animation:glowline 9s ease-in-out infinite alternate}
+@keyframes glowline{0%{opacity:.25;transform:scaleX(.6)}50%{opacity:.65;transform:scaleX(1)}100%{opacity:.3;transform:scaleX(.8)}}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(92,142,255,.3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(92,142,255,.6)}
+::selection{background:rgba(92,142,255,.35);color:#fff}
+*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+
+/* ══ CLIENT — MOBILE ══ */
+@media(max-width:768px){
+  html,body{height:auto;overflow:auto}
+  #dashView{height:auto}
+  .dash-body{
+    grid-template-columns:1fr!important;
+    height:auto!important;overflow:visible!important;
+  }
+  .dash-left{
+    max-height:320px;border-right:none!important;
+    border-bottom:1px solid var(--bd);
+  }
+  .dash-center{
+    min-height:300px;height:auto!important;
+    padding:12px!important;
+  }
+  .dash-right{
+    height:380px!important;border-left:none!important;
+    border-top:1px solid var(--bd);
+  }
+  #centerEmpty{min-height:100px}
+  .topbar{padding:0 11px}
+  .unm{max-width:70px}
+  .sout{display:none}
+  .status-card{padding:12px!important}
+  .prog-steps{gap:0}
+  .psl{font-size:.52rem!important}
+  .psd{width:22px!important;height:22px!important;font-size:.55rem!important}
+  .pay-card{padding:18px!important}
+  .pay-methods{gap:7px}
+  .ov-hd{padding:9px 11px}
+  .btn-ov-approve,.btn-ov-improve{font-size:.72rem;padding:6px 10px}
+  .profile-strip{padding:10px}
+  .projects-list .proj-item{padding:9px 11px}
+  .demos-wrap,.detail-card,.status-card,.await-card{border-radius:11px!important}
+}
+@media(max-width:480px){
+  .dash-left{max-height:260px}
+  .dash-right{height:320px!important}
+  .pa-price{font-size:1.2rem!important}
+  .btn-pay{width:100%;text-align:center}
+  #payOv{padding:10px}
+  .pay-card{border-radius:16px!important}
+}
+*{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a{cursor:pointer}
+
+/* ── PHOSPHOR ICONS ── */
+.ph-bold{line-height:1;vertical-align:middle}
+.tbl-icon .ph-bold{font-size:.88rem;color:#fff}
+.send-btn .ph-bold{font-size:1rem}
+.extra-btn .ph-bold{font-size:.9rem}
+
+/* ── PWA INSTALL BANNER ── */
+#pwaInstallBanner{
+  position:fixed;bottom:64px;left:50%;transform:translateX(-50%);
+  z-index:8888;background:var(--bg2);border:1px solid var(--bd2);
+  border-radius:14px;padding:14px 18px;
+  display:none;align-items:center;gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  max-width:340px;width:90vw;animation:slideUp .4s cubic-bezier(.34,1.1,.64,1);
+}
+#pwaInstallBanner.show{display:flex}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.pwa-icon{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.pwa-info{flex:1;min-width:0}
+.pwa-title{font-weight:800;font-size:.82rem;margin-bottom:2px}
+.pwa-sub{font-size:.68rem;color:var(--mu)}
+.pwa-install-btn{padding:8px 14px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:.77rem;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px var(--glow)}
+.pwa-dismiss{width:24px;height:24px;border-radius:6px;border:1px solid var(--bd);background:none;cursor:pointer;color:var(--mu);font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Notification badge */
+.notif-badge{
+  position:fixed;top:60px;right:12px;z-index:7000;
+  background:var(--bg2);border:1px solid var(--bd2);border-radius:12px;
+  padding:10px 14px;max-width:280px;
+  display:none;align-items:center;gap:10px;
+  box-shadow:0 6px 24px rgba(0,0,0,.4);
+  animation:slideDown .35s cubic-bezier(.34,1.1,.64,1);
+}
+.notif-badge.show{display:flex}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0;animation:pulse 2s infinite}
+.notif-text{font-size:.75rem;flex:1;line-height:1.4}
+
+/* ── CLIENT BRAND ────────────────────────────────────── */
+.pack-label {
+  color: var(--hive-gold) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+}
+.pa-price {
+  font-family: var(--font-display) !important;
+  color: var(--hive-gold) !important;
+}
+.btn-pay {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+  font-weight: 800 !important;
+  border: none !important;
+  box-shadow: 0 0 20px rgba(255,214,0,.4) !important;
+}
+.prog-dot.done, .prog-dot.active {
+  background: linear-gradient(135deg, var(--hive-gold), var(--hive-electric)) !important;
+  box-shadow: 0 0 10px rgba(255,214,0,.4) !important;
+}
+.proj-item.active, .proj-item:hover {
+  border-color: rgba(255,214,0,.25) !important;
+}
+.unread-badge {
+  background: linear-gradient(135deg, var(--hive-gold), var(--hive-amber)) !important;
+  color: #000 !important;
+}
+
+
+/* ── CLIENT BRAND-SHIMMER ─── */
+.pa-price, .pack-setup, .pack-price-val,
+#payAmountDisplay {
+  background: linear-gradient(135deg, #ffd600, #ff9500, #ffd600) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 5s linear infinite !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+/* Pack label */
+.pack-label-txt, .pack-name {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 6s linear infinite !important;
+}
+/* Status step active */
+.prog-dot.active::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: -3px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #ffd600, #6c8fff) !important;
+  z-index: -1 !important;
+  animation: brand-shimmer 3s linear infinite !important;
+  background-size: 200% 100% !important;
+}
+/* App title in dashboard */
+.app-name-display, .cdh-name {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+</style>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="manifest" href="manifest-client.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HiveApp">
+<meta name="theme-color" content="#5c8eff">
+
+<style id="hiveapp-brand">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP BRAND IDENTITY v2.0
+   Signature visual language — impossible to confuse
+   
+   Brand DNA:
+   ├── Hexagon geometry (from logo)
+   ├── Amber-gold (#ffd600) as signature accent  
+   ├── Electric blue (#6c8fff) as system accent
+   ├── "Hive Pulse" glow — dual-color radial breath
+   ├── Frosted deep-space background
+   └── Organic hex micro-patterns
+════════════════════════════════════════════════════════ */
+
+/* ── BRAND TOKENS ─────────────────────────────────────── */
+:root {
+  /* Core brand colors */
+  --hive-gold:      #ffd600;
+  --hive-gold-dim:  rgba(255,214,0,.55);
+  --hive-gold-glow: rgba(255,214,0,.35);
+  --hive-amber:     #ffaa00;
+  --hive-electric:  #6c8fff;
+  --hive-violet:    #a855f7;
+
+  /* Signature dual glow (the HiveApp fingerprint) */
+  --hive-glow-sm:   0 0 12px rgba(255,214,0,.18), 0 0 28px rgba(108,143,255,.22);
+  --hive-glow-md:   0 0 20px rgba(255,214,0,.25), 0 0 50px rgba(108,143,255,.28);
+  --hive-glow-lg:   0 0 32px rgba(255,214,0,.38), 0 0 80px rgba(108,143,255,.32);
+  --hive-glow-btn:  0 0 18px rgba(255,214,0,.45), 0 4px 20px rgba(108,143,255,.35), 0 2px 6px rgba(0,0,0,.4);
+
+  /* Surface upgrade */
+  --bg:    #010108;
+  --bg2:   #06061a;
+  --bg3:   #0b0b24;
+  --gl-sm: rgba(255,255,255,.028);
+  --gl-md: rgba(255,255,255,.055);
+  --gl-lg: rgba(255,255,255,.09);
+
+  /* Typography */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── SIGNATURE BUTTON — HiveApp CTA ──────────────────── */
+/*
+   Recognizable from 100px away:
+   - Amber-gold left pulse streak
+   - Hex clip inner mask
+   - Dual-color glow on hover
+   - Scale spring on click
+*/
+.btn-hive,
+.nav-cta,
+.cta-btn,
+button.btn-main,
+.btn-go-est,
+a.cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #ffd600 0%, #ff9500 45%, #ff5f9e 100%) !important;
+  color: #000 !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: var(--hive-glow-btn) !important;
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .28s ease !important;
+}
+.btn-hive:hover,
+.nav-cta:hover,
+.cta-btn:hover,
+button.btn-main:hover,
+.btn-go-est:hover,
+a.cta-btn:hover {
+  transform: translateY(-3px) scale(1.025) !important;
+  box-shadow: 0 0 28px rgba(255,214,0,.55), 0 0 70px rgba(108,143,255,.3), 0 6px 24px rgba(0,0,0,.4) !important;
+}
+.btn-hive:active,
+.nav-cta:active,
+.cta-btn:active {
+  transform: scale(.96) !important;
+}
+
+/* Shimmer sweep on CTA buttons */
+.btn-hive::after,
+.nav-cta::after,
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,
+    transparent 20%,
+    rgba(255,255,255,.4) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  transition: transform .7s ease;
+  pointer-events: none;
+}
+.btn-hive:hover::after,
+.nav-cta:hover::after,
+.cta-btn:hover::after {
+  transform: translateX(100%);
+}
+
+/* Secondary buttons — silver glass */
+.btn-secondary,
+.btn-sm,
+.lo-btn {
+  background: rgba(255,255,255,.06) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  color: var(--tx) !important;
+  border-radius: 10px !important;
+  transition: all .2s ease !important;
+}
+.btn-secondary:hover,
+.btn-sm:hover {
+  background: rgba(255,255,255,.10) !important;
+  border-color: rgba(255,214,0,.35) !important;
+  box-shadow: 0 0 14px rgba(255,214,0,.15) !important;
+}
+
+/* ── SIGNATURE CARD ───────────────────────────────────── */
+/*
+   HiveApp cards have:
+   - 1px amber-gold left accent stripe
+   - Hex micro-pattern watermark
+   - Asymmetric inner glow (top-left stronger)
+   - Scale + dual glow on hover
+*/
+.card,
+.stat-card,
+.pack,
+.app-card,
+.demo-item,
+.cd-header,
+.tarif-section,
+.pay-stats > div {
+  position: relative;
+  border-radius: 16px !important;
+  background: var(--gl-sm) !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 6px 28px rgba(0,0,0,.45) !important;
+  transition: transform .28s cubic-bezier(.16,1,.3,1),
+              box-shadow .28s ease,
+              border-color .28s ease !important;
+  overflow: hidden;
+}
+
+/* Left amber accent stripe — the HiveApp card signature */
+.card::before,
+.stat-card::before,
+.pack::before,
+.app-card::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 0;
+  width: 2px;
+  height: 70%;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    var(--hive-gold) 30%,
+    var(--hive-electric) 70%,
+    transparent 100%
+  );
+  border-radius: 0 2px 2px 0;
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.card:hover::before,
+.stat-card:hover::before,
+.pack:hover::before,
+.app-card:hover::before {
+  opacity: 1;
+}
+
+/* Hex watermark on cards */
+.card::after,
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5 L55 20 L55 50 L30 65 L5 50 L5 20 Z' fill='none' stroke='rgba(255,214,0,0.06)' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  opacity: .6;
+  transition: opacity .3s;
+}
+.card:hover::after,
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+.card:hover,
+.stat-card:hover,
+.app-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(255,214,0,.18) !important;
+  box-shadow:
+    var(--hive-glow-sm),
+    0 12px 40px rgba(0,0,0,.5),
+    0 1px 0 rgba(255,255,255,.06) inset !important;
+}
+
+/* Featured / glow cards */
+.card.glow,
+.pack.featured,
+.price-card.pro,
+.app-card.featured {
+  border-color: rgba(255,214,0,.28) !important;
+  box-shadow: var(--hive-glow-md), 0 8px 32px rgba(0,0,0,.5) !important;
+}
+.card.glow::before,
+.pack.featured::before {
+  opacity: 1 !important;
+}
+
+/* ── SIGNATURE GLOW — HIVE PULSE ─────────────────────── */
+/*
+   The HiveApp fingerprint: a slow breathing dual-color
+   radial glow that pulses between amber & electric blue.
+   Applied to logo, key icons, and interactive elements.
+*/
+@keyframes hive-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255,214,0,0), 0 0 0 0 rgba(108,143,255,0); }
+  30%  { box-shadow: 0 0 14px 3px rgba(255,214,0,.32), 0 0 28px 8px rgba(108,143,255,.12); }
+  60%  { box-shadow: 0 0 8px 1px rgba(255,214,0,.18), 0 0 40px 12px rgba(108,143,255,.2); }
+  100% { box-shadow: 0 0 0 0 rgba(255,214,0,0), 0 0 0 0 rgba(108,143,255,0); }
+}
+@keyframes hive-badge-glow {
+  0%,100% {
+    box-shadow: 0 0 6px rgba(255,214,0,.3), 0 0 16px rgba(255,214,0,.1);
+    border-color: rgba(255,214,0,.35);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(255,214,0,.55), 0 0 32px rgba(255,214,0,.2);
+    border-color: rgba(255,214,0,.65);
+  }
+}
+@keyframes hive-sweep {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes hex-float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33%     { transform: translateY(-6px) rotate(1.5deg); }
+  66%     { transform: translateY(3px) rotate(-1deg); }
+}
+@keyframes hive-enter {
+  from { opacity:0; transform:translateY(16px) scale(.97); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes brand-shimmer {
+  0%   { background-position: -300% center; }
+  100% { background-position: 300% center; }
+}
+
+/* Apply hive-pulse to logo icons */
+.tbl-icon,
+.logo-icon,
+.nav-logo-icon,
+.sb-logo-icon,
+.logo-hex {
+  animation: hive-pulse 3.5s ease-in-out infinite !important;
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  border-radius: 9px !important;
+}
+
+/* Marketplace icon — amber pulse */
+.nav-mp-icon {
+  animation: hive-badge-glow 2.2s ease-in-out infinite !important;
+}
+
+/* ── BACKGROUND — DEEP SPACE HEX GRID ───────────────── */
+.dot-grid {
+  background-image:
+    radial-gradient(circle, rgba(255,214,0,.025) 1px, transparent 1px),
+    radial-gradient(circle, rgba(108,143,255,.02) 1px, transparent 1px) !important;
+  background-size: 28px 28px, 56px 56px !important;
+  background-position: 0 0, 14px 14px !important;
+}
+
+/* Orbs — brand-colored */
+.orb1 { background: radial-gradient(circle, #4f7bff 0%, transparent 70%) !important; opacity: .14 !important; }
+.orb2 { background: radial-gradient(circle, #9333ea 0%, transparent 70%) !important; opacity: .10 !important; }
+.orb3 { background: radial-gradient(circle, #ffd600 0%, transparent 70%) !important; opacity: .07 !important; }
+
+/* Glow line — amber-to-electric brand gradient */
+.glow-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.55) 20%,
+    rgba(108,143,255,.6) 50%,
+    rgba(255,214,0,.55) 80%,
+    transparent
+  ) !important;
+  animation: brand-shimmer 8s linear infinite !important;
+  background-size: 300% 100% !important;
+}
+
+/* ── TYPOGRAPHY REFINEMENT ───────────────────────────── */
+h1, h2, .hero-h1, .section-title, .plan-price {
+  font-family: var(--font-display) !important;
+  letter-spacing: -.04em;
+}
+
+/* Brand gradient text for key headlines */
+.hero-h1 span,
+.h-title span,
+.grad {
+  background: linear-gradient(135deg, #ffd600 0%, #ff9500 35%, #ff5f9e 65%, #c084fc 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+/* ── NAV REFINEMENT ───────────────────────────────────── */
+nav, .topbar {
+  border-bottom: 1px solid rgba(255,214,0,.06) !important;
+}
+
+/* ── SIDEBAR ACTIVE STATE ────────────────────────────── */
+.sb-item.active,
+.nav-tab.on,
+.client-item.active,
+.filter-btn.on,
+.fb.on {
+  background: linear-gradient(
+    135deg,
+    rgba(255,214,0,.10) 0%,
+    rgba(108,143,255,.10) 100%
+  ) !important;
+  border-color: rgba(255,214,0,.22) !important;
+  color: var(--hive-gold) !important;
+}
+.sb-item.active .sb-icon,
+.sb-item.active i {
+  color: var(--hive-gold) !important;
+}
+
+/* ── FOCUS RINGS ──────────────────────────────────────── */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(255,214,0,.45) !important;
+  box-shadow: 0 0 0 3px rgba(255,214,0,.12) !important;
+}
+
+/* ── STATUS INDICATORS ───────────────────────────────── */
+.status-badge-new,
+.ci-status.s-new {
+  color: var(--hive-electric) !important;
+}
+
+/* ── DEMO/PROMO OVERLAY BADGE ────────────────────────── */
+.partner-badge,
+.popular-tag,
+.hero-label,
+.est-badge {
+  background: rgba(255,214,0,.12) !important;
+  border: 1px solid rgba(255,214,0,.28) !important;
+  color: var(--hive-gold) !important;
+}
+
+/* ── PAGE ENTRY ANIMATION ────────────────────────────── */
+#adminView > *,
+#dashView > *,
+.hero, .hero-wrap,
+.filters, .market-grid {
+  animation: hive-enter .55s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* ── CHAT BUBBLE ──────────────────────────────────────── */
+.chat-bubble-btn {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+  box-shadow: 0 0 20px rgba(255,214,0,.45), 0 4px 16px rgba(0,0,0,.4) !important;
+  animation: hive-pulse 3s ease-in-out infinite !important;
+}
+
+/* ── PWA BANNER ───────────────────────────────────────── */
+.pwa-install-btn {
+  background: linear-gradient(135deg, #ffd600, #ff9500) !important;
+  color: #000 !important;
+}
+
+/* ── PROGRESS BARS ────────────────────────────────────── */
+.progress-fill,
+.cbar-fill,
+[class*="progress"] > div {
+  background: linear-gradient(90deg, var(--hive-gold), var(--hive-electric)) !important;
+  box-shadow: 0 0 10px rgba(255,214,0,.4) !important;
+}
+
+/* ── APPROVE / SUCCESS ACTIONS ───────────────────────── */
+.btn-ov-buy,
+.btn-confirm-buy,
+.pwa-install-btn,
+.add-btn,
+.btn-save-tarifs {
+  background: linear-gradient(135deg, #ffd600 0%, #ff9500 100%) !important;
+  color: #000 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 18px rgba(255,214,0,.4) !important;
+  border: none !important;
+}
+
+/* ── APPROVAL BUBBLE ─────────────────────────────────── */
+.approval-bub {
+  border-color: rgba(255,214,0,.2) !important;
+  background: rgba(255,214,0,.05) !important;
+  color: var(--hive-gold) !important;
+}
+
+/* ── PACK CARDS ───────────────────────────────────────── */
+.pack-card.featured,
+.pack.featured,
+.price-card.pro {
+  border-color: rgba(255,214,0,.35) !important;
+  box-shadow: 0 0 40px rgba(255,214,0,.15), 0 8px 32px rgba(0,0,0,.5) !important;
+}
+
+/* ── HEX FLOATING BACKGROUND DECORATION ─────────────── */
+.mesh::before {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 600px;
+  height: 600px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 10 L185 57.5 L185 152.5 L100 200 L15 152.5 L15 57.5 Z' fill='none' stroke='rgba(255,214,0,0.04)' stroke-width='1'/%3E%3Cpath d='M100 35 L163 71.5 L163 144.5 L100 181 L37 144.5 L37 71.5 Z' fill='none' stroke='rgba(108,143,255,0.04)' stroke-width='1'/%3E%3Cpath d='M100 60 L141 83 L141 129 L100 152 L59 129 L59 83 Z' fill='none' stroke='rgba(255,214,0,0.03)' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .6;
+  animation: hex-float 18s ease-in-out infinite;
+}
+
+/* ── TOAST REFINEMENT ────────────────────────────────── */
+.toast.suc,
+.toast.on {
+  border-left: 3px solid var(--hive-gold) !important;
+  box-shadow: 0 0 20px rgba(255,214,0,.15), 0 8px 28px rgba(0,0,0,.45) !important;
+}
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255,214,0,.3), rgba(108,143,255,.3)) !important;
+}
+::-webkit-scrollbar-track { background: var(--bg2) !important; }
+
+/* ── LOADING SKELETON ────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.03) 25%,
+    rgba(255,214,0,.06) 50%,
+    rgba(255,255,255,.03) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: brand-shimmer 2s infinite !important;
+}
+
+
+</style>
+
+<style id="hiveapp-animations">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP ANIMATION IDENTITY — Full Application v1.0
+   All 7 brand animations applied to every UI element
+════════════════════════════════════════════════════════ */
+
+/* ── KEYFRAMES ────────────────────────────────────────── */
+@keyframes hive-pulse {
+  0%    { box-shadow:0 0 0 0 rgba(255,214,0,0),0 0 0 0 rgba(108,143,255,0) }
+  25%   { box-shadow:0 0 16px 4px rgba(255,214,0,.38),0 0 28px 8px rgba(108,143,255,.12) }
+  55%   { box-shadow:0 0 8px 2px rgba(255,214,0,.18),0 0 44px 14px rgba(108,143,255,.22) }
+  80%   { box-shadow:0 0 20px 5px rgba(255,214,0,.28),0 0 18px 4px rgba(108,143,255,.08) }
+  100%  { box-shadow:0 0 0 0 rgba(255,214,0,0),0 0 0 0 rgba(108,143,255,0) }
+}
+@keyframes hive-badge {
+  0%,100% {
+    box-shadow:0 0 6px rgba(255,214,0,.28),0 0 14px rgba(255,214,0,.08);
+    border-color:rgba(255,214,0,.32);
+  }
+  50% {
+    box-shadow:0 0 18px rgba(255,214,0,.58),0 0 36px rgba(255,214,0,.18);
+    border-color:rgba(255,214,0,.72);
+  }
+}
+@keyframes sweep-line {
+  0%   { background-position:-200% center }
+  100% { background-position:200% center }
+}
+@keyframes hex-float {
+  0%,100% { transform:translateY(0) rotate(0deg) scale(1) }
+  30%     { transform:translateY(-10px) rotate(2deg) scale(1.02) }
+  65%     { transform:translateY(5px) rotate(-1.5deg) scale(.99) }
+}
+@keyframes hive-enter {
+  0%  { opacity:0;transform:translateY(22px) scale(.96);filter:blur(4px) }
+  60% { filter:blur(0) }
+  100%{ opacity:1;transform:none;filter:blur(0) }
+}
+@keyframes brand-shimmer {
+  0%   { background-position:-300% center }
+  100% { background-position:300% center }
+}
+@keyframes hex-spin {
+  0%   { transform:rotate(0deg) scale(1) }
+  40%  { transform:rotate(180deg) scale(1.18) }
+  100% { transform:rotate(360deg) scale(1) }
+}
+@keyframes hive-drift {
+  0%   { transform:translate(0,0) scale(1) }
+  50%  { transform:translate(18px,-16px) scale(1.05) }
+  100% { transform:translate(-14px,20px) scale(.96) }
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 1 — HIVE-PULSE
+   Logo icons, chat bubble, key CTA nodes
+══════════════════════════════════════════════════════ */
+.tbl-icon,
+.logo-icon,
+.logo-hex,
+.nav-logo-icon,
+.sb-logo-icon,
+.h-logo-icon {
+  animation: hive-pulse 3.5s ease-in-out infinite !important;
+}
+/* Chat bubble — faster (alert feel) */
+.chat-bubble-btn {
+  animation: hive-pulse 2s ease-in-out infinite !important;
+}
+/* Theme button */
+#themeBtn {
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1) !important;
+}
+#themeBtn:hover {
+  transform: rotate(20deg) scale(1.15) !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 2 — HIVE-BADGE
+   Badges, marketplace icon, status labels, hero tags
+══════════════════════════════════════════════════════ */
+.nav-mp-icon,
+.h-tag,
+.hero-label,
+.hero-badge,
+.hero-eyebrow,
+.mp-icon-blink,
+.est-badge,
+[class*="partner-badge"],
+.popular-tag {
+  animation: hive-badge 2.8s ease-in-out infinite !important;
+}
+/* Notification dot */
+.notif-dot,
+.pulse,
+.hero-badge-dot {
+  animation: hive-badge 2.2s ease-in-out infinite !important;
+}
+/* Chat unread badge */
+.chat-unread-dot.on {
+  animation: hive-badge 1.6s ease-in-out infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 3 — SWEEP-LINE
+   Nav border, dividers, skeleton loaders, card accents
+══════════════════════════════════════════════════════ */
+.glow-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.55) 20%,
+    rgba(108,143,255,.6) 50%,
+    rgba(255,214,0,.55) 80%,
+    transparent
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: sweep-line 7s linear infinite !important;
+}
+/* Card top accent lines */
+.card-accent-top::before,
+.modal-preview::before,
+.ov-panel > .ov-bar::before,
+.confirm-card::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,214,0,.45) 30%,
+    rgba(108,143,255,.5) 50%,
+    rgba(255,214,0,.45) 70%,
+    transparent
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: sweep-line 5s linear infinite !important;
+}
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.03) 25%,
+    rgba(255,214,0,.07) 50%,
+    rgba(255,255,255,.03) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 1.8s linear infinite !important;
+}
+/* Input focus sweep indicator */
+input:focus + .sweep-indicator,
+textarea:focus + .sweep-indicator {
+  animation: sweep-line 2s linear infinite !important;
+}
+/* Progress bars */
+.progress-fill,
+.cbar-fill,
+.progress-track > div {
+  background: linear-gradient(
+    90deg,
+    rgba(255,214,0,.7),
+    rgba(108,143,255,.9),
+    rgba(255,214,0,.7)
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 3s linear infinite !important;
+  box-shadow: 0 0 10px rgba(255,214,0,.4) !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 4 — HEX-FLOAT
+   Background hex SVGs, mesh orbs, decorative elements
+══════════════════════════════════════════════════════ */
+.mesh::before,
+.hex-bg,
+.hex-deco {
+  animation: hex-float 18s ease-in-out infinite !important;
+}
+/* Orbs drift */
+.orb1 { animation: hive-drift 30s ease-in-out infinite alternate !important; }
+.orb2 { animation: hive-drift 34s ease-in-out infinite alternate-reverse !important; }
+.orb3 { animation: hive-drift 22s ease-in-out infinite alternate !important; animation-delay: -14s !important; }
+
+/* ══════════════════════════════════════════════════════
+   ANIM 5 — HIVE-ENTER
+   Every card, section, panel — staggered on load
+══════════════════════════════════════════════════════ */
+
+/* Hero elements */
+.hero, .hero-wrap { animation: hive-enter .7s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.h-tag, .hero-eyebrow { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .1s both, hive-badge 2.8s ease-in-out 1s infinite !important; }
+.h-title, .hero-h1 { animation: hive-enter .65s cubic-bezier(.16,1,.3,1) .18s both !important; }
+.h-sub { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .28s both !important; }
+.hero-btns, .hero-cta-row { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .38s both !important; }
+
+/* Stats row */
+.stats-row > *:nth-child(1) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.stats-row > *:nth-child(2) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .12s both !important; }
+.stats-row > *:nth-child(3) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .19s both !important; }
+.stats-row > *:nth-child(4) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .26s both !important; }
+.stats-row > *:nth-child(5) { animation: hive-enter .5s cubic-bezier(.16,1,.3,1) .33s both !important; }
+
+/* Dashboard cards */
+.dash-grid > *:nth-child(1),
+.grid-2 > *:nth-child(1),
+.grid-3 > *:nth-child(1) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .08s both !important; }
+.dash-grid > *:nth-child(2),
+.grid-2 > *:nth-child(2),
+.grid-3 > *:nth-child(2) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .16s both !important; }
+.dash-grid > *:nth-child(3),
+.grid-3 > *:nth-child(3) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .24s both !important; }
+
+/* Market grid apps */
+.app-card:nth-child(1) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .05s both !important; }
+.app-card:nth-child(2) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .12s both !important; }
+.app-card:nth-child(3) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .19s both !important; }
+.app-card:nth-child(4) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .26s both !important; }
+.app-card:nth-child(5) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .33s both !important; }
+.app-card:nth-child(6) { animation: hive-enter .55s cubic-bezier(.16,1,.3,1) .40s both !important; }
+
+/* Client project items */
+.proj-item:nth-child(1) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .04s both !important; }
+.proj-item:nth-child(2) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .09s both !important; }
+.proj-item:nth-child(3) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .14s both !important; }
+.proj-item:nth-child(4) { animation: hive-enter .45s cubic-bezier(.16,1,.3,1) .19s both !important; }
+
+/* Client list items */
+.client-item:nth-child(odd)  { animation: hive-enter .4s cubic-bezier(.16,1,.3,1) .03s both !important; }
+.client-item:nth-child(even) { animation: hive-enter .4s cubic-bezier(.16,1,.3,1) .08s both !important; }
+
+/* Pack cards */
+.pack-card:nth-child(1) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .06s both !important; }
+.pack-card:nth-child(2) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .14s both !important; }
+.pack-card:nth-child(3) { animation: hive-enter .6s cubic-bezier(.16,1,.3,1) .22s both !important; }
+
+/* Modals and overlays */
+.ov-panel,
+.confirm-card,
+.modal-box,
+#mpModal > div {
+  animation: hive-enter .32s cubic-bezier(.34,1.1,.64,1) both !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 6 — BRAND-SHIMMER
+   Hero headlines, CTA button sweeps, gradient text
+══════════════════════════════════════════════════════ */
+
+/* Gradient display text */
+.h-title .grad,
+.grad,
+.hero-h1 .grad,
+.shimmer-text {
+  background: linear-gradient(
+    135deg,
+    #ffd600 0%,
+    #ff9500 20%,
+    #ffffff 35%,
+    #ff5f9e 50%,
+    #a855f7 65%,
+    #6c8fff 80%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 7s linear infinite !important;
+}
+
+/* CTA button shimmer sweep */
+.nav-cta::after,
+.cta-btn::after,
+.btn-hive::after,
+.live-cta::after,
+.shimmer-btn::after,
+.btn-ov-buy::after,
+.btn-confirm-buy::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255,255,255,.42) 50%,
+    transparent 80%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: sweep-line 3s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+/* Price values — gold shimmer */
+.stat-val,
+.plan-price,
+.pa-price,
+.lc-val,
+.ac-price {
+  background: linear-gradient(135deg, #ffd600, #ff9500, #ffd600) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: brand-shimmer 5s linear infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIM 7 — HEX-SPIN
+   Logo icon & interactive icon nodes on hover
+══════════════════════════════════════════════════════ */
+.tbl-icon:hover,
+.logo-hex:hover,
+.nav-logo-icon:hover,
+.sb-logo-icon:hover,
+.logo-icon:hover {
+  animation: hex-spin .65s cubic-bezier(.34,1.56,.64,1) forwards !important;
+  cursor: pointer !important;
+}
+/* Sidebar icons on hover */
+.sb-item:hover .sb-icon {
+  animation: hex-spin .5s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+/* Filter buttons spring click */
+.filter-btn:active,
+.fb:active,
+.nav-tab:active {
+  animation: hex-spin .3s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+/* Card icon hover */
+.app-card:hover .ac-icon,
+.stat-card:hover .stat-icon > * {
+  animation: hex-spin .5s cubic-bezier(.34,1.56,.64,1) forwards !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   MICRO INTERACTIONS — hover states
+══════════════════════════════════════════════════════ */
+
+/* Cards lift */
+.card:hover,
+.stat-card:hover,
+.app-card:hover,
+.pack-card:hover,
+.demo-item:hover {
+  transform: translateY(-5px) !important;
+  transition: transform .28s cubic-bezier(.16,1,.3,1), box-shadow .28s ease, border-color .28s !important;
+}
+
+/* Buttons spring */
+button,
+.btn,
+a.btn,
+[class*="btn-"]:not([class*="close"]):not([class*="dismiss"]) {
+  transition:
+    transform .22s cubic-bezier(.34,1.56,.64,1),
+    box-shadow .25s ease,
+    background .2s ease,
+    border-color .2s ease !important;
+}
+button:active,
+.btn:active {
+  transform: scale(.95) !important;
+}
+
+/* Input focus glow */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(255,214,0,.45) !important;
+  box-shadow: 0 0 0 3px rgba(255,214,0,.12), 0 0 16px rgba(255,214,0,.08) !important;
+  transition: all .2s ease !important;
+}
+
+/* Nav link hover */
+.nav-link:hover,
+.nav-ul a:hover,
+.sb-item:hover {
+  transform: translateX(2px) !important;
+  transition: transform .18s ease, color .18s, background .18s !important;
+}
+
+/* Sidebar active accent bar animation */
+.sb-item.active::before {
+  background: linear-gradient(180deg, #ffd600, #6c8fff) !important;
+  background-size: 100% 200% !important;
+  animation: sweep-line 3s linear infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   REDUCED MOTION SUPPORT
+══════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+</style>
+
+<style id="hiveapp-shimmer">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP BRAND-SHIMMER — Complete Fix v2
+   
+   Root causes fixed:
+   1. display:inline-block required for background-clip:text
+   2. will-change:background-position for GPU acceleration
+   3. No conflicting color/fill rules
+   4. background-size:300% with position animation
+   5. Stat IDs targeted directly with !important chain broken
+════════════════════════════════════════════════════════ */
+
+/* ── KEYFRAME (re-declared with authority) ─────────── */
+@keyframes brand-shimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes brand-shimmer-fast {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ── UTILITY CLASS — apply anywhere ─────────────────── */
+.hive-shimmer {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 18%,
+    #ff5f9e 36%,
+    #c084fc 54%,
+    #6c8fff 72%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── HERO HEADLINE GRAD ───────────────────────────────
+   The single most visible shimmer — hero h1 keyword
+──────────────────────────────────────────────────── */
+.grad,
+span.grad {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 18%,
+    #ff5f9e 36%,
+    #c084fc 54%,
+    #6c8fff 72%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-style: normal !important;
+}
+
+/* ── PRICE DISPLAYS — gold-to-orange ────────────────── */
+.pa-price,
+.ac-price,
+.plan-price,
+.lc-val,
+.pack-setup,
+.setup,
+.price-result {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ffaa00 40%,
+    #ff9500 60%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* ── STAT VALUES (IDs — injected by JS) ──────────────
+   JS sets textContent, which resets inline styles.
+   Solution: target the parent container instead
+   and use a CSS counter overlay trick.
+──────────────────────────────────────────────────── */
+.stat-card .stat-val,
+.stat-card .stat-num,
+.stats-row .stat-val,
+.stats-row .stat-num {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 25%,
+    #ffffff 50%,
+    #ff9500 75%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 3.5s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* Direct ID targeting for admin stats */
+#stTotal, #stNew, #stDemo, #stValidated, #stConv,
+#st2Total, #st2New, #st2Demo, #st2Val, #st2Conv,
+#mpTotal, #mpActive, #mpSold,
+#payConfirmed, #payPending {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 25%,
+    #ffffff 50%,
+    #ff9500 75%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 3.5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* payTotal needs special treatment — has DT suffix */
+#payTotal {
+  display: inline-block !important;
+  background: linear-gradient(90deg, #34d399 0%, #6c8fff 50%, #34d399 100%) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── MARKETPLACE PRICE ELEMENTS ──────────────────── */
+#ovPrice, #cfmPrice {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 30%,
+    #ff5f9e 60%,
+    #ffd600 100%
+  ) !important;
+  background-size: 250% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* ── CTA BUTTON SWEEP ────────────────────────────────
+   The shimmer sweep on buttons (white flash across)
+   Requires: position:relative + overflow:hidden
+──────────────────────────────────────────────────── */
+.nav-cta,
+.cta-btn,
+.btn-primary,
+.btn-hive,
+.shimmer-btn,
+.btn-ov-buy,
+.btn-confirm-buy,
+.pwa-install-btn,
+.add-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+
+.nav-cta::before,
+.cta-btn::before,
+.btn-primary::before,
+.btn-hive::before,
+.btn-ov-buy::before,
+.btn-confirm-buy::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 60% !important;
+  height: 100% !important;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255,255,255,.45) 50%,
+    transparent 100%
+  ) !important;
+  animation: btn-sweep 3.5s ease-in-out infinite !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+@keyframes btn-sweep {
+  0%   { left: -100%; opacity: 0; }
+  15%  { opacity: 1; }
+  50%  { left: 140%; opacity: 1; }
+  51%  { opacity: 0; }
+  100% { left: 140%; opacity: 0; }
+}
+
+/* ── ESTIMATEUR HEADLINE ──────────────────────────── */
+.est-invest, em.grad {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 20%,
+    #ff5f9e 40%,
+    #a855f7 60%,
+    #6c8fff 80%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-style: normal !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── SIDEBAR ACTIVE LABEL ─────────────────────────── */
+.sb-item.active .sb-label {
+  background: linear-gradient(90deg, #ffd600, #ff9500, #6c8fff) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+
+</style>
+
+<style id="hiveapp-client-messaging">
+
+/* ── CLIENT MESSAGING CSS FROM UPLOADED VERSION ── */
+.dash-right{border-left:1px solid var(--bd);display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;min-height:0}
+.dash-right{height:420px;border-left:none;border-top:1px solid var(--bd)}
+.chat-hd{padding:12px 14px;border-bottom:1px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.chat-hd h3{font-size:.81rem;font-weight:800}
+.chat-hd-sub{font-size:.67rem;color:var(--mu);margin-top:1px}
+.chat-hd-sub{font-size:.67rem;color:var(--mu);margin-top:1px}
+.chat-unread{background:var(--red);color:#fff;font-size:.59rem;font-weight:800;padding:2px 6px;border-radius:7px;display:none}
+.chat-unread.on{display:inline-block}
+.chat-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;min-height:0;scroll-behavior:smooth;overscroll-behavior:contain}
+.chat-empty{text-align:center;padding:28px 12px;color:var(--mu);font-size:.77rem;line-height:1.7}
+.chat-input-wrap{padding:10px 11px;border-top:1px solid var(--bd);flex-shrink:0}
+.chat-extras{display:flex;gap:5px;margin-bottom:6px;align-items:center}
+.extra-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mu);transition:all .2s}
+.extra-btn:hover{border-color:var(--ac);color:var(--ac)}
+.extra-btn.rec{background:rgba(248,113,113,.12);border-color:var(--red);color:var(--red);animation:precord 1s infinite}
+.chat-row{display:flex;gap:6px;align-items:flex-end}
+.chat-ta{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;outline:none;resize:none;line-height:1.5;max-height:80px;min-height:34px;transition:border-color .2s}
+.chat-ta:focus{border-color:var(--ac)}
+.send-btn{width:32px;height:32px;border-radius:8px;border:none;background:var(--ac);color:#fff;cursor:pointer;font-size:.9rem;flex-shrink:0;transition:all .2s;box-shadow:0 3px 10px var(--glow);display:flex;align-items:center;justify-content:center}
+.send-btn:hover{transform:translateY(-1px)}
+.bubble-meta{font-size:.6rem;color:var(--mu2);padding:0 3px}
+.bubble-meta{text-align:right}
+.demo-bubble{background:linear-gradient(135deg,rgba(92,142,255,.08),rgba(167,139,250,.05));border:1px solid rgba(92,142,255,.2);border-radius:12px;padding:11px 13px;max-width:94%;align-self:flex-start;animation:bpop .2s ease}
+.demo-bubble.approved{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.04)}
+.demo-bubble.final{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.06);border-top:2px solid var(--green)}
+.btn-ov-approve{padding:7px 14px;border-radius:9px;border:none;background:var(--green);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.79rem;cursor:pointer;transition:all .2s}
+.btn-ov-improve{padding:7px 14px;border-radius:9px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.1);color:var(--yellow);font-family:'Syne',sans-serif;font-weight:800;font-size:.79rem;cursor:pointer}
+.btn-ov-improve{font-size:.72rem;padding:6px 10px}
+.approval-bubble{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 12px;max-width:94%;align-self:flex-start;font-size:.77rem;color:var(--green);animation:bpop .2s ease}
+.rec-timer{font-size:.67rem;color:var(--red);display:none;align-items:center;gap:3px}
+.demos-wrap{background:var(--sf2);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+.demo-item{padding:12px 14px;border-bottom:1px solid var(--bd);animation:fadeIn .25s ease}
+.demo-item:last-child{border-bottom:none}
+.demo-item.latest{background:rgba(92,142,255,.04)}
+.demo-item.approved{background:rgba(52,211,153,.04)}
+</style>
+</head>
+<body>
+<div class="glow-line"></div><div class="dot-grid"></div><div class="mesh"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<!-- PROTOCOL WARNING -->
+<div id="protoWarn">
+  <div class="pw-card">
+    <div style="font-size:2.8rem">⚠️</div>
+    <h2>Fichier ouvert en local (file://)</h2>
+    <p>Firebase Auth nécessite <strong>http://</strong> ou <strong>https://</strong>.</p>
+    <div class="pw-cmd">python -m http.server 8080</div>
+    <div class="pw-cmd">http://localhost:8080/client.html</div>
+  </div>
+</div>
+
+<!-- ══ AUTH ══ -->
+<div id="authView" style="display:flex">
+  <div class="auth-wrap">
+    <div class="auth-logo">⚡ Biz<span>Flow</span> TN</div>
+    <div class="auth-card">
+      <h2>Connexion</h2>
+      <p class="sub">Accédez à votre espace client</p>
+      <div class="msg" id="msgBox"></div>
+      <div class="tabs">
+        <button class="tab on" onclick="switchTab('google',this)">🔵 Google</button>
+        <button class="tab" onclick="switchTab('phone',this)">📱 Téléphone</button>
+        <button class="tab" onclick="switchTab('email',this)">✉️ Email</button>
+      </div>
+      <!-- GOOGLE -->
+      <div class="panel on" id="pGoogle">
+        <button class="btn-google" id="gBtn" onclick="doGoogle()">
+          <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Continuer avec Google
+        </button>
+        <p style="font-size:.77rem;color:var(--mu);text-align:center">Connexion en 1 clic — recommandé</p>
+      </div>
+      <!-- PHONE -->
+      <div class="panel" id="pPhone">
+        <div id="ph1">
+          <div class="fg"><label>Numéro tunisien</label>
+            <div class="ph-row"><div class="ph-pfx">🇹🇳 +216</div><input type="tel" id="phNum" placeholder="XX XXX XXX" maxlength="8" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+          </div>
+          <div id="recaptcha-container"></div>
+          <button class="btn-main" id="sendBtn" onclick="sendOTP()">Envoyer le code SMS →</button>
+        </div>
+        <div id="ph2" style="display:none">
+          <p style="font-size:.78rem;color:var(--mu);text-align:center;margin-bottom:8px">Code envoyé au <strong id="phSent" style="color:var(--tx)"></strong></p>
+          <div class="otp-row">
+            <input class="ob" type="tel" maxlength="1" id="o1" oninput="onxt(this,'o2')" onkeydown="obck(event,'')">
+            <input class="ob" type="tel" maxlength="1" id="o2" oninput="onxt(this,'o3')" onkeydown="obck(event,'o1')">
+            <input class="ob" type="tel" maxlength="1" id="o3" oninput="onxt(this,'o4')" onkeydown="obck(event,'o2')">
+            <input class="ob" type="tel" maxlength="1" id="o4" oninput="onxt(this,'o5')" onkeydown="obck(event,'o3')">
+            <input class="ob" type="tel" maxlength="1" id="o5" oninput="onxt(this,'o6')" onkeydown="obck(event,'o4')">
+            <input class="ob" type="tel" maxlength="1" id="o6" oninput="onxt(this,'')"  onkeydown="obck(event,'o5')">
+          </div>
+          <button class="btn-main" id="verBtn" onclick="verifyOTP()">Vérifier →</button>
+          <p style="text-align:center;margin-top:10px;font-size:.77rem;color:var(--mu)">Pas reçu ? <button class="resend-b" id="rsBtn" onclick="resetPhone()">Renvoyer</button></p>
+          <span class="back-ln" onclick="showPh1()">← Changer de numéro</span>
+        </div>
+      </div>
+      <!-- EMAIL -->
+      <div class="panel" id="pEmail">
+        <div class="etabs">
+          <button class="etab on" onclick="emode('login',this)">Connexion</button>
+          <button class="etab" onclick="emode('register',this)">Créer un compte</button>
+        </div>
+        <div class="fg" id="nameF" style="display:none"><label>Nom complet</label><input type="text" id="eName" placeholder="Votre nom"></div>
+        <div class="fg"><label>Email</label><input type="email" id="eEmail" placeholder="votre@email.com"></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" id="ePass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doEmail()"></div>
+        <div id="fgotWrap" style="text-align:right;margin:-6px 0 10px"><button onclick="resetEmail()" style="background:none;border:none;color:var(--ac);font-size:.76rem;cursor:pointer;font-family:'DM Sans',sans-serif">Mot de passe oublié ?</button></div>
+        <button class="btn-main" id="eBtn" onclick="doEmail()">Connexion →</button>
+      </div>
+      <p style="font-size:.7rem;color:var(--mu2);text-align:center;margin-top:18px">Connexion sécurisée · BizFlow TN</p>
+    </div>
+    <p style="text-align:center;margin-top:16px;font-size:.79rem;color:var(--mu)"><a href="/" style="color:var(--ac)">← Retour au site</a></p>
+  </div>
+</div>
+<!-- ══ DASHBOARD ══ -->
+<div id="dashView">
+  <div class="topbar">
+    <div class="tbl"><div class="tbl-icon"><i class="ph-bold ph-lightning"></i></div>Hive<em class="grad" style="font-style:normal">App</em></div>
+    <div class="tbr">
+      <button class="ibtn" id="themeBtn">☀️</button>
+      <div class="uchip">
+        <img class="uav" id="dAv" src="" alt="" style="display:none">
+        <div class="uavfb" id="dAvFb" style="display:none"></div>
+        <span class="unm" id="dNm"></span>
+      </div>
+      <button class="sout" onclick="doSignOut()">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="dash-body" id="dashBody">
+
+    <!-- ── LEFT : projects list + profile ── -->
+    <div class="dash-left" id="dashLeft">
+      <div id="dashLoader" class="lv"><div class="splg"></div></div>
+
+      <!-- NO LEAD -->
+      <div id="noLeadState" style="display:none" class="dl-scroll">
+        <div class="no-lead-card">
+          <div class="nl-icon">✨</div>
+          <h3>Bienvenue sur BizFlow TN</h3>
+          <p>Créez votre première application sur mesure ou explorez notre marketplace.</p>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+            <a href="estimateur.html" class="btn-go-est">🎯 Créer mon application</a>
+            <a href="marketplace.html" class="btn-go-mkt">🏪 Voir le marketplace</a>
+          </div>
+        </div>
+        <div class="profile-card" style="margin-top:12px">
+          <img class="profile-av" id="nlProfAv" src="" style="display:none">
+          <div class="profile-av-fb" id="nlProfAvFb" style="display:none"></div>
+          <div>
+            <div class="profile-name" id="nlProfName"></div>
+            <div class="profile-email" id="nlProfEmail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HAS LEADS -->
+      <div id="hasLeadState" style="display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0">
+        <!-- Profile strip -->
+        <div class="profile-strip">
+          <img class="profile-av-sm" id="profAv" src="" style="display:none">
+          <div class="profile-av-fb-sm" id="profAvFb" style="display:none"></div>
+          <div class="profile-strip-info">
+            <div class="profile-name-sm" id="profName"></div>
+            <div class="profile-email-sm" id="profEmail"></div>
+          </div>
+          <a href="estimateur.html" class="btn-new-proj" title="Nouvelle demande"><i class="ph-bold ph-plus"></i></a>
+        </div>
+
+        <!-- Projects list -->
+        <div class="projects-header">
+          <span>Mes projets</span>
+          <span class="proj-count" id="projCount"></span>
+        </div>
+        <div class="projects-list" id="projectsList"></div>
+      </div>
+    </div>
+
+    <!-- ── CENTER : project detail ── -->
+    <div class="dash-center" id="dashCenter">
+      <!-- Empty state -->
+      <div id="centerEmpty" style="display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--mu)">
+        <div style="font-size:3rem">👈</div>
+        <div style="font-weight:700;font-size:.9rem">Sélectionnez un projet</div>
+        <div style="font-size:.76rem;text-align:center;max-width:200px;line-height:1.6">Cliquez sur l'un de vos projets pour voir son avancement</div>
+      </div>
+
+      <!-- Project detail (shown when lead selected) -->
+      <div id="centerContent" style="display:none;flex-direction:column;gap:13px">
+
+        <!-- Status card -->
+        <div class="status-card" id="statusCard">
+          <div class="sc-top">
+            <div class="sc-info">
+              <div class="sc-title" id="scTitle">Application</div>
+              <div class="sc-sub" id="scSub"></div>
+            </div>
+            <div class="pill pn" id="spill">🔵 Nouvelle</div>
+          </div>
+          <div class="prog-steps" style="margin-top:13px">
+            <div class="prog-line"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+            <div class="ps" id="ps1"><div class="psd">1</div><div class="psl">Reçue</div></div>
+            <div class="ps" id="ps2"><div class="psd">2</div><div class="psl">Discussion</div></div>
+            <div class="ps" id="ps3"><div class="psd">3</div><div class="psl">Démo</div></div>
+            <div class="ps" id="ps4"><div class="psd">4</div><div class="psl">Paiement</div></div>
+            <div class="ps" id="ps5"><div class="psd">5</div><div class="psl">Livrée ✓</div></div>
+          </div>
+        </div>
+
+        <!-- Payment banner -->
+        <div class="pay-banner" id="payBanner">
+          <div class="pb-title">💳 Paiement requis</div>
+          <div class="pb-desc" id="pbDesc">Votre démo a été validée ! Réglez votre commande pour recevoir la version finale.</div>
+          <button class="btn-pay" onclick="openPayOv()">💳 Régler maintenant</button>
+        </div>
+        <!-- Payment confirmed banner -->
+        <div id="payPaidBanner" style="display:none;background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(52,211,153,.05));border:1px solid rgba(52,211,153,.3);border-radius:13px;padding:13px 16px" class="pay-banner">
+          <div class="pb-title" style="color:var(--green)">✅ Paiement confirmé !</div>
+          <div class="pb-desc">Votre paiement a été reçu. Notre équipe prépare votre application finale.</div>
+        </div>
+
+        <!-- App details (collapsible) -->
+        <div class="detail-card" id="detailCard">
+          <div class="dc-hd" onclick="toggleDetail()">
+            <span>📋 Détails de votre projet</span>
+            <span class="dc-arrow" id="dcArrow">▼</span>
+          </div>
+          <div class="dc-bd" id="appDetails" style="display:none"></div>
+        </div>
+
+        <!-- Demos section -->
+        <div class="demos-wrap" id="demosWrap" style="display:none">
+          <div class="demos-hd">
+            <h3>🎯 Versions de démo <span class="demo-cnt" id="demoCnt">0</span></h3>
+            <span id="modifLeft" class="modif-counter"></span>
+          </div>
+          <div id="demosList"></div>
+        </div>
+
+        <!-- Waiting -->
+        <div id="awaitDemo" style="display:none">
+          <div class="await-card">
+            <div class="await-icon">🔧</div>
+            <div class="await-title">Démo en préparation</div>
+            <div class="await-sub">Notre équipe développe votre application.<br>Vous serez notifié dès qu'elle est prête à tester.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── RIGHT : chat ── -->
+    <div class="dash-right">
+      <div class="chat-hd">
+        <div>
+          <h3>💬 Messages</h3>
+          <div class="chat-hd-sub" id="chatHdSub">BizFlow TN</div>
+        </div>
+        <span class="chat-unread" id="chatUnread"></span>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="chat-empty">👈 Sélectionnez un projet pour voir la messagerie.</div>
+      </div>
+      <div class="chat-input-wrap" id="chatInputWrap" style="display:none">
+        <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="sendImage(this)">
+        <div class="chat-extras">
+          <button class="extra-btn" title="Image" onclick="$('imgUpload').click()">🖼</button>
+          <button class="extra-btn" id="voiceBtn" title="Vocal" onclick="toggleVoice()">🎤</button>
+          <span class="rec-timer" id="recTimer">⏺ <span id="recTime">0:00</span></span>
+        </div>
+        <div class="chat-row">
+          <textarea class="chat-ta" id="chatInput" placeholder="Votre message..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"></textarea>
+          <button class="send-btn" onclick="sendMsg()">↑</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DEMO OVERLAY -->
+<div id="demoOv">
+  <div class="ov-hd">
+    <div style="display:flex;align-items:center;gap:9px">
+      <h3>🎯 Test démo</h3>
+      <span class="ov-ver-badge" id="ovVer">v1</span>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <button class="btn-ov-improve" id="ovImpBtn" onclick="toggleOvImprove()">✏️ Modif.</button>
+      <button class="btn-ov-approve" id="ovApprBtn" onclick="approveFromOv()">✅ Valider</button>
+      <button class="btn-ov-close" onclick="closeOv()"><i class="ph-bold ph-x"></i></button>
+    </div>
+  </div>
+  <iframe class="ov-frame" id="ovFrame" src="" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+  <div class="ov-improve-bar" id="ovImproveBar">
+    <textarea class="ov-ta" id="ovImpText" placeholder="Décrivez les modifications souhaitées..." rows="2"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,72)+'px'"></textarea>
+    <button class="btn-ov-send" onclick="sendImproveMsg()">Envoyer →</button>
+  </div>
+</div>
+
+<!-- PAYMENT OVERLAY -->
+<div id="payOv">
+  <div class="pay-card">
+    <button class="pay-close" onclick="closePayOv()">✕</button>
+    <div style="text-align:center;font-size:2rem;margin-bottom:9px">💳</div>
+    <h2>Finaliser le paiement</h2>
+    <p class="pay-sub">Réglez votre commande pour recevoir la version finale.</p>
+    <div class="pay-amount"><div class="pa-price" id="payAmt">—</div><div class="pa-lbl">Montant estimé</div></div>
+    <!-- Validated demo versions -->
+    <div id="payDemoList" style="margin-bottom:14px;padding:10px 0;border-bottom:1px solid var(--bd)"></div>
+    <div class="pay-methods">
+      <div class="pay-method" onclick="selPay(this,'virement')"><div class="pm-icon">🏦</div><div><div class="pm-name">Virement bancaire</div><div class="pm-desc">RIB après confirmation</div></div></div>
+      <div class="pay-method" onclick="selPay(this,'cash')"><div class="pm-icon">💵</div><div><div class="pm-name">Espèces</div><div class="pm-desc">En agence ou livraison</div></div></div>
+      <div class="pay-method" onclick="selPay(this,'d17')"><div class="pm-icon">📱</div><div><div class="pm-name">D17 / ClickPay</div><div class="pm-desc">Paiement mobile</div></div></div>
+    </div>
+    <button class="btn-pay-confirm" onclick="confirmPay()">✅ Confirmer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+
+/* ══ FIREBASE ══ */
+const FC={apiKey:"AIzaSyC3bwhZRIksakjHjmJ1j_baBJjFV3GLG7k",authDomain:"bizflow-5b1e2.firebaseapp.com",projectId:"bizflow-5b1e2",storageBucket:"bizflow-5b1e2.firebasestorage.app",messagingSenderId:"788764741062",appId:"1:788764741062:web:0353d4bac230a3e22b36c7"};
+firebase.initializeApp(FC);
+const db=firebase.firestore(), auth=firebase.auth();
+const FS=firebase.firestore.FieldValue;
+
+/* ══ PACK CONSTANTS — must be declared before onAuthStateChanged ══ */
+const PACK_LABELS={essentiel:'🟢 Essentiel',pro:'🔵 Pro',partenaire:'🔴 Partenaire'};
+
+
+if(!['http:','https:','chrome-extension:'].includes(location.protocol)){
+  document.getElementById('protoWarn').style.display='flex';
+}
+
+const wantsDemo=new URLSearchParams(location.search).get('demo')==='1';
+
+/* Theme */
+const tBtn=document.getElementById('themeBtn');
+const applyT=t=>{document.documentElement.setAttribute('data-theme',t);tBtn.textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('bzt',t)};
+tBtn.onclick=()=>applyT(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyT(localStorage.getItem('bzt')||'dark');
+
+/* Helpers */
+const $=id=>document.getElementById(id);
+function showView(v){
+  ['authView','dashView'].forEach(id=>{
+    const el=$(id);if(el){el.style.display='none';}
+  });
+  const el=$(v);
+  el.style.display='flex';
+  if(v==='dashView') el.style.flexDirection='column';
+}
+function showMsg(m,t='err'){const el=$('msgBox');el.textContent=m;el.className='msg '+t}
+function clearMsg(){$('msgBox').className='msg'}
+function showFMsg(m,t='err'){const el=$('formMsg');el.textContent=m;el.className='msg '+t}
+function setBtn(id,l,txt){const b=$(id);if(!b)return;b.disabled=l;if(l)b.innerHTML=`<span class="sp"></span>${txt||'...'}`;else if(b.dataset.orig)b.innerHTML=b.dataset.orig}
+function saveOrig(id){const b=$(id);if(b&&!b.dataset.orig)b.dataset.orig=b.innerHTML}
+let toT; function toast(m,t='suc'){const el=$('toast');el.textContent=m;el.className='toast '+t;clearTimeout(toT);requestAnimationFrame(()=>el.classList.add('on'));toT=setTimeout(()=>el.classList.remove('on'),3500)}
+function fmtD(ts){if(!ts)return'—';const d=ts.toDate?ts.toDate():new Date(ts);const now=new Date();const diff=now-d;if(diff<60000)return'À l\'instant';if(diff<3600000)return Math.floor(diff/60000)+'min';if(diff<86400000)return Math.floor(diff/3600000)+'h';return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+
+/* Auth tabs */
+function switchTab(name,btn){
+  clearMsg();
+  ['pGoogle','pPhone','pEmail'].forEach(id=>$(id).classList.remove('on'));
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('on'));
+  $('p'+name[0].toUpperCase()+name.slice(1)).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* Google */
+async function doGoogle(){
+  clearMsg();saveOrig('gBtn');setBtn('gBtn',true,'Connexion Google...');
+  const p=new firebase.auth.GoogleAuthProvider();
+  p.addScope('profile');p.addScope('email');
+  try{
+    // Try popup first (instant, no page reload)
+    await auth.signInWithPopup(p);
+  }catch(e){
+    console.log('Popup failed:',e.code);
+    if(e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'){
+      // Popup blocked → fallback to redirect
+      try{
+        showMsg('Redirection vers Google...','ok');
+        await auth.signInWithRedirect(p);
+      }catch(e2){
+        setBtn('gBtn',false);
+        showMsg('Erreur: '+e2.message);
+      }
+    } else if(e.code==='auth/unauthorized-domain'){
+      setBtn('gBtn',false);
+      showMsg('⚠️ Domaine non autorisé — Firebase Console → Authentication → Authorized domains');
+    } else if(e.code==='auth/operation-not-supported-in-this-environment'){
+      // file:// protocol
+      setBtn('gBtn',false);
+      showMsg('⚠️ Ouvrez le fichier sur http:// (serveur local ou Netlify)');
+    } else {
+      setBtn('gBtn',false);
+      showMsg('Erreur Google: '+e.message);
+    }
+  }
+}
+
+/* Phone */
+let confirmResult=null,rcv=null;
+function initRC(){if(rcv)return;try{rcv=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible',callback:()=>{},'expired-callback':()=>{if(rcv){try{rcv.clear()}catch(e){}rcv=null}}});}catch(e){}}
+async function sendOTP(){
+  clearMsg();const num=$('phNum').value.trim();
+  if(num.length<8){showMsg('Numéro invalide — 8 chiffres requis');return}
+  saveOrig('sendBtn');setBtn('sendBtn',true,'Envoi SMS...');
+  // Always reset recaptcha before new attempt
+  if(rcv){try{rcv.clear()}catch(e){}rcv=null;}
+  try{
+    initRC();
+    await rcv.render();
+    confirmResult=await auth.signInWithPhoneNumber('+216'+num,rcv);
+    $('phSent').textContent='+216 '+num;
+    $('ph1').style.display='none';$('ph2').style.display='block';
+    $('o1').focus();
+    showMsg('✓ SMS envoyé au +216 '+num,'ok');
+    startTimer();
+  }catch(e){
+    console.error('SMS error:',e.code,e.message);
+    let m=e.message;
+    if(e.code==='auth/invalid-phone-number')m='Numéro invalide. Format: 8 chiffres tunisiens.';
+    if(e.code==='auth/too-many-requests')m='Trop de tentatives. Réessayez dans quelques minutes.';
+    if(e.code==='auth/captcha-check-failed')m='Vérification échouée. Rechargez la page.';
+    if(e.code==='auth/missing-phone-number')m='Numéro de téléphone manquant.';
+    if(e.code==='auth/operation-not-supported-in-this-environment')m='⚠️ Hébergez le fichier sur http:// (Netlify ou serveur local).';
+    if(e.code==='auth/billing-not-enabled')m='⚠️ Le SMS nécessite le plan Blaze Firebase (facturation activée).';
+    showMsg('❌ '+m);
+    setBtn('sendBtn',false);
+    if(rcv){try{rcv.clear()}catch(e2){}rcv=null}
+  }
+}
+async function verifyOTP(){
+  clearMsg();const code=['o1','o2','o3','o4','o5','o6'].map(i=>$(i).value).join('');
+  if(code.length<6){showMsg('Entrez les 6 chiffres');return}
+  if(!confirmResult){showMsg('Session expirée.');return}
+  saveOrig('verBtn');setBtn('verBtn',true,'Vérification...');
+  try{await confirmResult.confirm(code)}catch(e){let m=e.message;if(e.code==='auth/invalid-verification-code')m='Code incorrect.';if(e.code==='auth/code-expired')m='Code expiré.';showMsg('❌ '+m);setBtn('verBtn',false);}
+}
+function resetPhone(){if(rcv){try{rcv.clear()}catch(e){}rcv=null}confirmResult=null;showPh1();clearMsg()}
+function showPh1(){$('ph2').style.display='none';$('ph1').style.display='block';['o1','o2','o3','o4','o5','o6'].forEach(i=>{const el=$(i);el.value='';el.classList.remove('ok')})}
+let rtmr;function startTimer(){let s=60;const b=$('rsBtn');b.disabled=true;rtmr=setInterval(()=>{s--;b.textContent=s>0?`Renvoyer (${s}s)`:'Renvoyer';if(s<=0){clearInterval(rtmr);b.disabled=false}},1000)}
+function onxt(el,nid){el.value=el.value.replace(/\D/,'');if(el.value){el.classList.add('ok');if(nid)$(nid)?.focus();autoVer()}else el.classList.remove('ok')}
+function obck(e,pid){if(e.key==='Backspace'&&!e.target.value&&pid)$(pid)?.focus()}
+function autoVer(){const c=['o1','o2','o3','o4','o5','o6'].map(i=>$(i).value).join('');if(c.length===6)verifyOTP()}
+
+/* Email */
+let emMode='login';
+function emode(m,btn){emMode=m;document.querySelectorAll('.etabs .etab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');$('nameF').style.display=m==='register'?'flex':'none';$('fgotWrap').style.display=m==='login'?'block':'none';$('eBtn').dataset.orig='';$('eBtn').textContent=m==='login'?'Connexion →':'Créer mon compte →';clearMsg()}
+async function doEmail(){
+  clearMsg();const email=$('eEmail').value.trim(),pass=$('ePass').value;
+  if(!email||!pass){showMsg('Email et mot de passe requis');return}
+  saveOrig('eBtn');setBtn('eBtn',true,emMode==='login'?'Connexion...':'Création...');
+  try{if(emMode==='register'){const name=$('eName').value.trim();const cr=await auth.createUserWithEmailAndPassword(email,pass);if(name)await cr.user.updateProfile({displayName:name});}else{await auth.signInWithEmailAndPassword(email,pass);}}
+  catch(e){let m=e.message;if(e.code==='auth/email-already-in-use')m='Email déjà utilisé.';if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')m='Email ou mot de passe incorrect.';if(e.code==='auth/user-not-found')m='Aucun compte. Créez-en un.';if(e.code==='auth/weak-password')m='Mot de passe trop court (min. 6).';if(e.code==='auth/invalid-email')m='Email invalide.';showMsg('❌ '+m);setBtn('eBtn',false);}
+}
+async function resetEmail(){const email=$('eEmail').value.trim();if(!email){showMsg('Entrez votre email');return}try{await auth.sendPasswordResetEmail(email);showMsg('✓ Email envoyé','ok')}catch(e){showMsg('❌ '+e.message)}}
+
+/* Sign out */
+function doSignOut(){
+  if(unsubL)unsubL();if(unsubM)unsubM();
+  auth.signOut().then(()=>{showView('authView');clearMsg();history.replaceState({},'',location.pathname)});
+}
+
+/* Redirect result */
+auth.getRedirectResult().then(r=>{
+  if(r&&r.user){const hadDemo=sessionStorage.getItem('bz_demo')==='1';sessionStorage.removeItem('bz_demo');if(hadDemo)sessionStorage.setItem('bz_goto_form','1');}
+}).catch(e=>{if(e.code&&!['auth/null-user','auth/no-auth-event'].includes(e.code)){if(e.code==='auth/unauthorized-domain'){showView('authView');showMsg('⚠️ Domaine non autorisé — Firebase Console → Authentication → Authorized domains')}}});
+
+
+/* DASH setup */
+function setDashUser(u,name){
+  $('wtitle') && ($('wtitle').textContent='Bonjour '+name+' 👋');
+  $('dNm').textContent=name;
+  if(u.photoURL){$('dAv').src=u.photoURL;$('dAv').style.display='block'}
+  else{$('dAvFb').textContent=(name[0]||'?').toUpperCase();$('dAvFb').style.display='flex'}
+}
+
+/* AUTH STATE */
+
+
+
+/* ══ DASHBOARD LOAD ══ */
+
+
+function updProg(status){
+  const c=SC[status]||SC.new;
+  const p=$('spill');p.textContent=c.l;p.className='pill '+c.c;
+  $('pf').style.width=c.p+'%';
+  for(let i=1;i<=5;i++){const el=$('ps'+i);el.classList.remove('done','act');if(i<c.s)el.classList.add('done');else if(i===c.s)el.classList.add('act')}
+}
+
+
+
+
+
+applyT(localStorage.getItem('bzt')||'dark');
+
+/* ══ HELPERS ══ */
+function showView(v){
+  ['authView','dashView'].forEach(id=>{const el=$(id);if(!el)return;el.style.display='none';el.style.pointerEvents='none';});
+  const el=$(v);if(!el)return;
+  el.style.display='flex';el.style.pointerEvents='auto';
+  if(v==='dashView')el.style.flexDirection='column';
+}
+function showMsg(m,t='err'){const el=$('msgBox');el.textContent=m;el.className='msg '+t;}
+function clearMsg(){$('msgBox').className='msg';}
+let _toT;
+function toast(m,t='suc'){const el=$('toast');el.textContent=m;el.className='toast '+t;clearTimeout(_toT);el.classList.add('on');_toT=setTimeout(()=>el.classList.remove('on'),3500);}
+function fmtD(ts){
+  if(!ts)return'—';
+  const d=ts.toDate?ts.toDate():new Date(ts);
+  const now=new Date(),diff=now-d;
+  if(diff<60000)return'À l\'instant';
+  if(diff<3600000)return Math.floor(diff/60000)+'min';
+  if(diff<86400000)return Math.floor(diff/3600000)+'h';
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+/* ══ STATUS CONFIG ══ */
+
+function updProg(status){
+  const cfg=SC[status]||SC.new;
+  $('spill').textContent=cfg.l;$('spill').className='pill '+cfg.c;
+  $('pf').style.width=cfg.p+'%';
+  for(let i=1;i<=5;i++){const el=$('ps'+i);el.classList.remove('done','act');if(i<cfg.s)el.classList.add('done');else if(i===cfg.s)el.classList.add('act');}
+}
+
+/* ══ REDIRECT RESULT ══ */
+auth.getRedirectResult().then(r=>{
+  // popup auth — no redirect handling needed
+}).catch(e=>{
+  if(e.code&&!['auth/null-user','auth/no-auth-event'].includes(e.code)){
+    if(e.code==='auth/unauthorized-domain'){showView('authView');showMsg('⚠️ Domaine non autorisé : '+location.hostname);}
+  }
+});
+
+/* ══ AUTH STATE ══ */
+
+
+/* ── REAL-TIME NOTIFICATIONS (client) ── */
+function listenClientNotifs(uid){
+  db.collection('notifications').where('userId','==',uid).where('read','==',false)
+    .onSnapshot(function(snap){
+      snap.docChanges().forEach(function(change){
+        if(change.type === 'added'){
+          var d = change.doc.data();
+          window.showNotifBanner && window.showNotifBanner(d.title||'HiveApp', d.message||'');
+          setTimeout(function(){ change.doc.ref.update({read:true}).catch(function(){}); }, 4000);
+        }
+      });
+    });
+}
+
+auth.onAuthStateChanged(async u=>{
+  if(!u){showView('authView');return;}
+  _curUserId=u.uid;
+  db.collection('users').doc(u.uid).set({
+    name:u.displayName||u.email||'Client',email:u.email||null,phone:u.phoneNumber||null,
+    photoURL:u.photoURL||null,updatedAt:FS.serverTimestamp()
+  },{merge:true}).catch(()=>{});
+  const name=(u.displayName||u.email||u.phoneNumber||'Client').split(' ')[0];
+  try{
+    // ── Link email leads if any ──
+    if(u.email){
+      const byEmail=await db.collection('leads').where('userEmail','==',u.email)
+        .where('userId','==','').limit(5).get().catch(()=>({empty:true,docs:[]}));
+      if(!byEmail.empty){
+        const batch=db.batch();
+        byEmail.docs.forEach(d=>{if(!d.data().userId)batch.update(d.ref,{userId:u.uid});});
+        await batch.commit().catch(()=>{});
+      }
+    }
+    // ── Create new lead from estimateur if pack in sessionStorage ──
+    const _pack=sessionStorage.getItem('bz_pack')||'';
+    if(_pack){
+      const _prompt=sessionStorage.getItem('bz_prompt')||'';
+      const _feats=sessionStorage.getItem('bz_features')||'';
+      const _complexity=sessionStorage.getItem('bz_complexity')||'';
+      const _monetize=sessionStorage.getItem('bz_monetize')||'0';
+      const _domain=sessionStorage.getItem('bz_domain')||'';
+      const _price=sessionStorage.getItem('bz_estimatedPrice')||'0';
+      // Check if from marketplace
+      const _mpApp=sessionStorage.getItem('bz_marketplace_app');
+      let mpData=null;
+      try{if(_mpApp)mpData=JSON.parse(_mpApp);}catch(e){}
+      const isMarketplace=!!mpData;
+      const ref=await db.collection('leads').add({
+        name:u.displayName||name,phone:u.phoneNumber||'',
+        type:isMarketplace?('Marketplace — '+(mpData.name||'App')):'A definir',
+        categories:_feats?JSON.parse(_feats).join(', '):'',description:'',
+        userId:u.uid,userEmail:u.email||null,userPhone:u.phoneNumber||null,
+        pack:_pack,packLabel:PACK_LABELS[_pack]||'',claudePrompt:_prompt,
+        features:_feats?JSON.parse(_feats):[],complexity:_complexity,
+        monetize:_monetize==='1',domain:_domain,
+        estimatedPrice:parseInt(_price)||0,
+        source:isMarketplace?'marketplace':'estimateur',
+        marketplaceApp:mpData||null,
+        trialDone:mpData?.trialDone||false,
+        status:'new',lang:'fr',createdAt:FS.serverTimestamp()
+      });
+      await db.collection('messages').add({
+        leadId:ref.id,userId:u.uid,from:'system',type:'system',
+        text:isMarketplace
+          ?'🏪 Achat marketplace : '+(mpData.name||'App')+'. Notre équipe vous contactera dans les 24h pour l\'adaptation.'
+          :'Demande reçue !'+(PACK_LABELS[_pack]?' Pack '+PACK_LABELS[_pack]+'.':'')+' Notre équipe vous contactera dans les 24h.',
+        createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false
+      });
+      // Notify admin for marketplace purchase
+      if(isMarketplace){
+        await db.collection('notifications').add({
+          userId:'admin',leadId:ref.id,
+          title:'🏪 Nouvel achat marketplace !',
+          message:(u.displayName||u.email||'Client')+' souhaite acheter "'+(mpData.name||'App')+'". Procédez à l\'adaptation.',
+          type:'marketplace_purchase',read:false,createdAt:FS.serverTimestamp()
+        });
+        // Update purchase count on marketplace app
+        if(mpData.id&&!mpData.id.startsWith('s')){
+          db.collection('marketplace_apps').doc(mpData.id)
+            .update({purchases:firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
+        }
+      }
+      ['bz_pack','bz_prompt','bz_features','bz_complexity','bz_monetize','bz_domain','bz_estimatedPrice','bz_marketplace_app'].forEach(k=>sessionStorage.removeItem(k));
+    }
+    // ── Show dashboard (always) ──
+    setDashUser(u,name);
+    showView('dashView');
+    loadDash(u.uid);
+    listenClientNotifs(u.uid);
+  }catch(e){
+    console.warn(e);
+    setDashUser(u,name);
+    showView('dashView');
+    loadDash(u.uid);
+  }
+});
+
+/* ══ SET DASH USER ══ */
+function setDashUser(u,name,hasLeads){
+  $('dNm').textContent=name;
+  if(u.photoURL){$('dAv').src=u.photoURL;$('dAv').style.display='block';}
+  else{$('dAvFb').textContent=(name[0]||'?').toUpperCase();$('dAvFb').style.display='flex';}
+  // Profile cards (both states)
+  ['','nl'].forEach(pfx=>{
+    const av=$(pfx+'profAv'),avFb=$(pfx+'profAvFb'),nm=$(pfx+'profName'),em=$(pfx+'profEmail');
+    if(!nm)return;
+    nm.textContent=u.displayName||name;
+    if(em)em.textContent=u.email||u.phoneNumber||'';
+    if(u.photoURL&&av){av.src=u.photoURL;av.style.display='block';}
+    else if(avFb){avFb.textContent=(name[0]||'?').toUpperCase();avFb.style.display='flex';}
+  });
+}
+
+/* ══ LOAD DASH ══ */
+/* ════════════════════════════════════════
+   BIZFLOW TN — ESPACE CLIENT DASHBOARD
+════════════════════════════════════════ */
+const PACK_PRICES={essentiel:'500–800 DT',pro:'900–1500 DT',partenaire:'1600–2500 DT'};
+
+const SC={
+  new:{l:'🔵 Nouvelle demande',c:'pn',s:1,p:10},
+  contacted:{l:'🟣 En discussion',c:'pc',s:2,p:35},
+  demo:{l:'🟡 Démo envoyée',c:'pd',s:3,p:60},
+  validated:{l:'🟢 Démo validée',c:'pv',s:4,p:78},
+  payment_requested:{l:'⏳ Paiement en attente',c:'ppay',s:4,p:82},
+  payment_confirmed:{l:'✅ Paiement confirmé',c:'pv',s:4,p:88},
+  converted:{l:'🎉 App livrée !',c:'pv',s:5,p:100},
+  closed:{l:'✅ Terminée',c:'pv',s:5,p:100}
+};
+
+/* ── Helpers ── */
+let _curLeadId=null,_curLead=null,_curUserId=null;
+let _unsubLeads=null,_unsubMsgs=null;
+let _allLeads=[];
+
+function updProg(status){
+  const cfg=SC[status]||SC.new;
+  const sp=$('spill');
+  if(sp){sp.textContent=cfg.l;sp.className='pill '+cfg.c;}
+  const pf=$('pf');if(pf)pf.style.width=cfg.p+'%';
+  for(let i=1;i<=5;i++){
+    const el=$('ps'+i);if(!el)continue;
+    el.classList.remove('done','act');
+    if(i<cfg.s)el.classList.add('done');
+    else if(i===cfg.s)el.classList.add('act');
+  }
+}
+
+function spLabel(s){return(SC[s]||SC.new).l;}
+function spClass(s){return's-'+(s||'new');}
+
+/* ── Set dashboard user ── */
+function setDashUser(u,name){
+  $('dNm').textContent=name;
+  if(u.photoURL){$('dAv').src=u.photoURL;$('dAv').style.display='block';}
+  else{$('dAvFb').textContent=(name[0]||'?').toUpperCase();$('dAvFb').style.display='flex';}
+  // Strip profile
+  ['profAv','nlProfAv'].forEach(id=>{const el=$(id);if(el&&u.photoURL){el.src=u.photoURL;el.style.display='block';}});
+  ['profAvFb','nlProfAvFb'].forEach(id=>{const el=$(id);if(el&&!u.photoURL){el.textContent=(name[0]||'?').toUpperCase();el.style.display='flex';}});
+  ['profName','nlProfName'].forEach(id=>{const el=$(id);if(el)el.textContent=u.displayName||name;});
+  ['profEmail','nlProfEmail'].forEach(id=>{const el=$(id);if(el)el.textContent=u.email||u.phoneNumber||'';});
+}
+
+/* ════════════════════════════════════════
+   LOAD DASHBOARD — all projects
+════════════════════════════════════════ */
+function loadDash(uid){
+  $('dashLoader').style.display='flex';
+  if(_unsubLeads)_unsubLeads();
+  _unsubLeads=db.collection('leads').where('userId','==',uid)
+    .onSnapshot(snap=>{
+      $('dashLoader').style.display='none';
+      _allLeads=[...snap.docs]
+        .map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));
+
+      if(!_allLeads.length){
+        $('noLeadState').style.display='block';
+        $('hasLeadState').style.display='none';
+        return;
+      }
+      $('noLeadState').style.display='none';
+      $('hasLeadState').style.display='flex';
+      $('projCount').textContent=_allLeads.length;
+
+      renderProjectsList();
+
+      // Auto-select or refresh current project
+      if(_curLeadId&&_allLeads.find(l=>l.id===_curLeadId)){
+        // Same project — just refresh status UI without recreating message listener
+        _curLead=_allLeads.find(l=>l.id===_curLeadId);
+        refreshProjectStatus(_curLead);
+      }else{
+        // New selection or first load
+        selectProject(_allLeads[0].id);
+      }
+    },e=>console.error(e));
+}
+
+/* ── Render left sidebar list ── */
+function renderProjectsList(){
+  const list=$('projectsList');
+  if(!list)return;
+  list.innerHTML='';
+  _allLeads.forEach(lead=>{
+    const isActive=lead.id===_curLeadId;
+    const packColors={essentiel:'var(--green)',pro:'var(--ac)',partenaire:'var(--red)'};
+    const col=packColors[lead.pack]||'var(--mu)';
+    const div=document.createElement('div');
+    div.className='proj-item'+(isActive?' active':'');
+    div.onclick=()=>selectProject(lead.id);
+    const title=(lead.type&&lead.type!=='A definir'?lead.type:'App sur mesure')
+                 +(lead.packLabel?' · '+lead.packLabel:'');
+    div.innerHTML=`
+      <div class="pi-top">
+        <div class="pi-name">${title}</div>
+        <div class="pi-date">${fmtDShort(lead.createdAt)}</div>
+      </div>
+      <span class="pi-status ${spClass(lead.status)}">${spLabel(lead.status)}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function fmtDShort(ts){
+  if(!ts)return'';
+  const d=ts.toDate?ts.toDate():new Date(ts);
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+}
+
+/* ── Select a project ── */
+function selectProject(leadId){
+  _curLeadId=leadId;
+  _curLead=_allLeads.find(l=>l.id===leadId);
+  if(!_curLead)return;
+
+  // Update sidebar active state
+  renderProjectsList();
+
+  // Show center content
+  $('centerEmpty').style.display='none';
+  $('centerContent').style.display='flex';
+
+  // Status card
+  const lead=_curLead;
+  $('scTitle').textContent=(lead.type&&lead.type!=='A definir'?lead.type:'Application')
+    +(lead.packLabel?' — '+lead.packLabel:'');
+  $('scSub').textContent=lead.createdAt?'Soumise le '+fmtD(lead.createdAt):'';
+  updProg(lead.status||'new');
+
+  // Payment banner
+  const payB=$('payBanner');
+  const paidB=$('payPaidBanner');
+  // Payment banner visibility
+  const hideBanner=['payment_confirmed','converted','closed'].includes(lead.status);
+  if(payB){
+    if(!hideBanner&&['validated','payment_requested'].includes(lead.status)){
+      payB.classList.add('on');
+      const desc=$('pbDesc');
+      if(desc)desc.textContent=lead.status==='payment_requested'
+        ?'⏳ Paiement en attente de confirmation par notre équipe.'
+        :'✅ Démo validée ! Procédez au paiement pour recevoir votre application finale.';
+    }else payB.classList.remove('on');
+  }
+  if(paidB){
+    if(lead.status==='payment_confirmed'){paidB.classList.add('on');}
+    else paidB.classList.remove('on');
+  }
+
+  // App details
+  renderAppDetails(lead);
+
+  // Show chat input
+  const ciw=$('chatInputWrap');
+  if(ciw)ciw.style.display='block';
+  const hdSub=$('chatHdSub');
+  if(hdSub)hdSub.textContent=(lead.type&&lead.type!=='A definir'?lead.type:'App sur mesure')+(lead.packLabel?' · '+lead.packLabel:'');
+
+  // Load messages
+  loadMessages(leadId);
+}
+
+/* ── App details ── */
+let _detailOpen=false;
+function toggleDetail(){
+  _detailOpen=!_detailOpen;
+  const bd=$('appDetails'),arrow=$('dcArrow');
+  if(bd)bd.style.display=_detailOpen?'block':'none';
+  if(arrow)arrow.className='dc-arrow'+(_detailOpen?' open':'');
+}
+
+/* Refresh only status UI (no message listener reset) */
+function refreshProjectStatus(lead){
+  if(!lead)return;
+  const sc=$('scTitle');
+  if(sc)sc.textContent=(lead.type&&lead.type!=='A definir'?lead.type:'Application')+(lead.packLabel?' — '+lead.packLabel:'');
+  updProg(lead.status||'new');
+  const payB=$('payBanner');
+  const paidB=$('payPaidBanner');
+  const hideStatuses=['payment_confirmed','converted','closed'];
+  if(payB){
+    if(!hideStatuses.includes(lead.status)&&['validated','payment_requested'].includes(lead.status)){
+      payB.classList.add('on');
+      const desc=$('pbDesc');
+      if(desc)desc.textContent=lead.status==='payment_requested'
+        ?'⏳ Paiement en attente de confirmation par notre équipe.'
+        :'✅ Démo validée ! Procédez au paiement pour recevoir votre application finale.';
+    }else payB.classList.remove('on');
+  }
+  if(paidB){
+    if(lead.status==='payment_confirmed'){paidB.classList.add('on');}
+    else paidB.classList.remove('on');
+  }
+  renderProjectsList();
+}
+function renderAppDetails(lead){
+  const feats=Array.isArray(lead.features)&&lead.features.length?lead.features
+    :(lead.categories?lead.categories.split(',').map(s=>s.trim()).filter(Boolean):[]);
+  let h='';
+  // Marketplace app card
+  if(lead.source==='marketplace'&&lead.marketplaceApp){
+    const mp=lead.marketplaceApp;
+    h+=`<div style="background:rgba(255,214,0,.08);border:1px solid rgba(255,214,0,.2);border-radius:10px;padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:9px">
+      <span style="font-size:1.4rem">${mp.icon||'📱'}</span>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:.82rem;color:#ffd600">${mp.name||'App Marketplace'}</div>
+        <div style="font-size:.68rem;color:var(--mu)">${mp.partner&&mp.partner!=='à venir'?'Par '+mp.partner:''} ${mp.trialDone?'· Essai validé ✅':''}</div>
+      </div>
+      ${mp.demoUrl?`<a href="${mp.demoUrl}" target="_blank" style="font-size:.7rem;color:var(--ac);font-weight:600">Revoir →</a>`:''}
+    </div>`;
+  }
+  if(lead.pack)h+=`<div class="detail-row"><span class="dk">Pack</span><span class="dv" style="font-weight:700;color:var(--ac)">${lead.packLabel||lead.pack}</span></div>`;
+  if(lead.type&&lead.type!=='A definir')h+=`<div class="detail-row"><span class="dk">Type</span><span class="dv">${lead.type}</span></div>`;
+  if(lead.complexity)h+=`<div class="detail-row"><span class="dk">Complexité</span><span class="dv">${lead.complexity}</span></div>`;
+  if(lead.domain)h+=`<div class="detail-row"><span class="dk">Secteur</span><span class="dv">${lead.domain}</span></div>`;
+  if(lead.phone)h+=`<div class="detail-row"><span class="dk">Tél</span><span class="dv">${lead.phone}</span></div>`;
+  if(lead.monetize)h+=`<div class="detail-row"><span class="dk">Monétisation</span><span class="dv" style="color:var(--green)">✓ Activée</span></div>`;
+  if(feats.length)h+=`<div class="detail-row" style="flex-direction:column;gap:5px"><span class="dk">Fonctionnalités</span><div class="feat-tags">${feats.map(f=>`<span class="feat-tag">${f}</span>`).join('')}</div></div>`;
+  if(lead.description)h+=`<div class="detail-row"><span class="dk">Description</span><span class="dv" style="font-style:italic;color:var(--mu)">${lead.description}</span></div>`;
+  const el=$('appDetails');
+  if(el)el.innerHTML=h||'<div style="color:var(--mu);font-size:.75rem">Informations en cours de traitement.</div>';
+}
+
+/* ════════════════════════════════════════
+   MESSAGES
+════════════════════════════════════════ */
+function loadMessages(leadId){
+  if(_unsubMsgs)_unsubMsgs();
+  $('chatMsgs').innerHTML='<div class="chat-empty"><div class="splg" style="margin:0 auto 8px"></div>Chargement...</div>';
+  _unsubMsgs=db.collection('messages').where('leadId','==',leadId)
+    .onSnapshot(snap=>{
+      const msgs=[...snap.docs].map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(a.createdAt?.toMillis()||0)-(b.createdAt?.toMillis()||0));
+      renderChat(msgs,leadId);
+      renderDemos(msgs,leadId);
+      // Mark read
+      const unread=snap.docs.filter(d=>!d.data().readByClient&&d.data().from!=='client');
+      if(unread.length){const b=db.batch();unread.forEach(d=>b.update(d.ref,{readByClient:true}));b.commit().catch(()=>{});}
+      // Unread badge
+      const ur=msgs.filter(m=>!m.readByClient&&m.from!=='client'&&m.from!=='system').length;
+      const badge=$('chatUnread');
+      if(badge){if(ur>0){badge.textContent=ur>9?'9+':ur;badge.className='chat-unread on';}else badge.className='chat-unread';}
+    },e=>console.error(e));
+}
+
+/* ── renderChat ── */
+function renderChat(msgs,leadId){
+  const el=$('chatMsgs');
+  const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  if(!msgs.length){el.innerHTML='<div class="chat-empty">Aucun message. Posez vos questions à l\'équipe BizFlow !</div>';return;}
+  el.innerHTML='';
+  const allDemos=msgs.filter(m=>m.type==='demo'||m.type==='final');
+  const anyApproved=allDemos.some(m=>m.approvedByClient);
+  const latestDemoId=allDemos.length?allDemos[allDemos.length-1].id:null;
+  const hasFinal=allDemos.some(m=>m.type==='final');
+
+  msgs.forEach(m=>{
+    let html='';
+    const isClient=m.from==='client';
+    if(m.type==='system'){
+      html=`<div class="sys-msg">${m.text}</div>`;
+    }else if(m.type==='payment'){
+      html=`<div class="pay-bubble">💳 ${m.text}<div style="font-size:.59rem;opacity:.6;margin-top:2px">${fmtD(m.createdAt)}</div></div>`;
+    }else if(m.type==='approval'){
+      html=`<div class="approval-bubble">✅ ${m.text}<div style="font-size:.59rem;opacity:.6;margin-top:2px">${fmtD(m.createdAt)}</div></div>`;
+    }else if(m.type==='final'){
+      const conf=m.approvedByClient;
+      html=`<div class="demo-bubble final">
+        <div class="db-ver">🏁 Version finale ${conf?'<span class="final-badge">✅ Reçue</span>':''}</div>
+        <div class="db-msg">${m.text||'Votre application finale est prête !'}</div>
+        <div class="db-date">${fmtD(m.createdAt)}</div>
+        <div class="db-actions">
+          <a href="${m.demoUrl||'#'}" target="_blank" class="btn-test" style="background:var(--green);color:#000">🚀 Ouvrir mon app</a>
+          ${!conf?`<button class="btn-approve" onclick="approveFinal('${m.id}','${leadId}')">✅ Confirmer réception</button>`:''}
+        </div>
+      </div>`;
+    }else if(m.type==='demo'){
+      const approved=m.approvedByClient;
+      // Latest = highest versionNumber (most recently sent by admin)
+      const isLatest=m.id===latestDemoId;
+      // Testable: approved version always testable; latest testable if no approval yet and no final
+      const realCanTest=approved||(isLatest&&!anyApproved&&!hasFinal);
+      const testBtn=realCanTest
+        ?`<button class="btn-test" onclick="openOv('${m.demoUrl}','${m.demoVersion||''}','${m.id}','${leadId}',${approved})">🚀 Tester</button>`
+        :'<span class="locked-badge">🔒 Verrouillée</span>';
+      let actionBtn='';
+      if(approved){
+        actionBtn='<span class="final-badge">✅ Validée</span>';
+      }else if(hasFinal){
+        actionBtn='<span style="font-size:.63rem;color:var(--mu2)">Remplacée</span>';
+      }else if(anyApproved){
+        // Another version was approved — this one is inactive
+        actionBtn='<span class="locked-badge">Non retenue</span>';
+      }else if(isLatest){
+        // Latest, not yet approved — client can validate or request changes
+        actionBtn=`<button class="btn-approve" onclick="approveDemoMsg('${m.id}','${leadId}')">✅ Valider</button><button class="btn-improve" onclick="openOvImprove('${m.demoUrl}','${m.demoVersion||''}','${m.id}','${leadId}')">✏️ Modif.</button>`;
+      }else{
+        actionBtn='<span class="locked-badge">⬆️ Ancienne</span>';
+      }
+      html=`<div class="demo-bubble${approved?' approved':''}${isLatest&&!anyApproved?' latest':''}">
+        <div class="db-ver">${approved?'✅':'🎯'} Démo ${m.demoVersion||''}</div>
+        <div class="db-msg">${m.text||''}</div>
+        <div class="db-date">${fmtD(m.createdAt)}</div>
+        <div class="db-actions">${testBtn}${actionBtn}</div>
+      </div>`;
+    }else if(m.type==='image'){
+      html=`<div class="bubble ${isClient?'mine':'theirs'}">
+        <div class="bubble-body"><img src="${m.imageData||''}" class="msg-img" onclick="window.open(this.src,'_blank')" alt="${m.imageName||'image'}"><div style="font-size:.67rem;margin-top:2px;opacity:.65">${m.imageName||'image'}</div></div>
+        <div class="bubble-meta">${isClient?'Vous':'BizFlow'} · ${fmtD(m.createdAt)}</div>
+      </div>`;
+    }else if(m.type==='voice'){
+      html=`<div class="bubble ${isClient?'mine':'theirs'}">
+        <div class="bubble-body"><div class="voice-row"><button class="vplay" onclick="playVoice('${m.id}','${m.audioData||''}')">▶</button><span style="flex:1;height:3px;background:var(--bd2);border-radius:2px;display:block"></span><span class="vdur">🎤 ${m.duration||0}s</span></div></div>
+        <div class="bubble-meta">${isClient?'Vous':'BizFlow'} · ${fmtD(m.createdAt)}</div>
+      </div>`;
+    }else{
+      html=`<div class="bubble ${isClient?'mine':'theirs'}">
+        <div class="bubble-body">${m.text}</div>
+        <div class="bubble-meta">${isClient?'Vous':'BizFlow'} · ${fmtD(m.createdAt)}</div>
+      </div>`;
+    }
+    el.innerHTML+=html;
+  });
+  if(atBottom)el.scrollTop=el.scrollHeight;
+}
+
+/* ── renderDemos ── */
+function renderDemos(msgs,leadId){
+  const demoMsgs=msgs.filter(m=>m.type==='demo');
+  const finalMsg=msgs.find(m=>m.type==='final');
+  const hasContent=demoMsgs.length||finalMsg;
+  $('demosWrap').style.display=hasContent?'block':'none';
+  $('awaitDemo').style.display=(!hasContent&&_curLead&&['new','contacted'].includes(_curLead.status||'new'))?'block':'none';
+  if(!hasContent)return;
+
+  $('demoCnt').textContent=demoMsgs.length+(finalMsg?'+F':'');
+  const modifUsed=msgs.filter(m=>m.type==='text'&&m.from==='client'&&m.text&&m.text.startsWith('\uD83D\uDD27')).length;
+  const modifLeft=3-modifUsed;
+  const mc=$('modifLeft');
+  if(mc){mc.textContent=modifLeft+' modif. restante'+(modifLeft>1?'s':'');mc.className='modif-counter'+(modifLeft===0?' blocked':modifLeft===1?' warn':'');}
+
+  // Sort demos by versionNumber ascending
+  const sorted=[...demoMsgs].sort((a,b)=>(a.versionNumber||0)-(b.versionNumber||0));
+  const latestDemo=sorted[sorted.length-1];
+  const anyApproved=demoMsgs.some(m=>m.approvedByClient);
+
+  $('demosList').innerHTML='';
+
+  // ── VERSION FINALE (always at top) ──
+  if(finalMsg){
+    const conf=finalMsg.approvedByClient;
+    $('demosList').innerHTML+=`<div class="demo-item approved" style="border-top:2px solid var(--green)">
+      <div class="di-ver">🏁 <span class="final-badge">VERSION FINALE</span></div>
+      <div class="di-msg">${finalMsg.text||'Votre application finale est prête !'}</div>
+      <div class="di-date">${fmtD(finalMsg.createdAt)}</div>
+      <div class="di-actions">
+        <a href="${finalMsg.demoUrl||'#'}" target="_blank" class="btn-test" style="background:var(--green);color:#000">🚀 Ouvrir mon app</a>
+        ${!conf?`<button class="btn-approve" onclick="approveFinal('${finalMsg.id}','${leadId}')">✅ Confirmer réception</button>`:'<span class="final-badge">✅ Confirmée</span>'}
+      </div>
+    </div>`;
+  }
+
+  // ── DEMO VERSIONS (newest first) ──
+  [...sorted].reverse().forEach(m=>{
+    const approved=m.approvedByClient;
+    const isLatest=m.id===latestDemo.id;
+    const vNum=m.demoVersion||m.versionNumber||'—';
+    // Testable: approved always; latest testable if nothing approved yet and no final
+    const canTest=approved||(isLatest&&!anyApproved&&!finalMsg);
+    const testBtn=canTest
+      ?`<button class="btn-test" onclick="openOv('${m.demoUrl}','${vNum}','${m.id}','${leadId}',${approved})">🚀 Tester</button>`
+      :`<span class="locked-badge">🔒 Verrouillée</span>`;
+    let actionHtml='';
+    if(approved){
+      actionHtml='<span class="final-badge">✅ Validée</span>';
+    }else if(finalMsg){
+      actionHtml='<span style="font-size:.63rem;color:var(--mu2);opacity:.6">Remplacée</span>';
+    }else if(anyApproved){
+      actionHtml='<span class="locked-badge">Non retenue</span>';
+    }else if(isLatest){
+      actionHtml=`<button class="btn-approve" onclick="approveDemoMsg('${m.id}','${leadId}')">✅ Valider</button>`;
+    }else{
+      actionHtml='<span class="locked-badge">Version antérieure</span>';
+    }
+    $('demosList').innerHTML+=`<div class="demo-item${approved?' approved':''}${isLatest&&!anyApproved&&!finalMsg?' latest':''}">
+      <div class="di-ver">${approved?'✅':''}${isLatest&&!anyApproved&&!finalMsg?'🆕':''} Version ${vNum}</div>
+      <div class="di-msg" style="${!canTest&&!approved?'opacity:.3':''}">${m.text||'Démo disponible'}</div>
+      <div class="di-date">${fmtD(m.createdAt)}</div>
+      <div class="di-actions">${testBtn}${actionHtml}</div>
+    </div>`;
+  });
+}
+
+/* ── Approve demo ── */
+async function approveDemoMsg(msgId,leadId){
+  const u=auth.currentUser;if(!u)return;
+  try{
+    // Mark demo as approved
+    await db.collection('messages').doc(msgId).update({approvedByClient:true,approvedAt:FS.serverTimestamp()});
+    // Any demo validation → payment required immediately (next = final version)
+    await db.collection('leads').doc(leadId).update({
+      status:'payment_requested',clientApprovedAt:FS.serverTimestamp(),approvedDemoId:msgId
+    });
+    await db.collection('messages').add({
+      leadId,userId:u.uid,from:'client',type:'approval',
+      text:'✅ Version validée ! Procédez au paiement pour recevoir votre application finale.',
+      createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false
+    });
+    await db.collection('notifications').add({
+      userId:'admin',leadId,
+      title:'✅ Démo validée — Paiement requis',
+      message:(u.displayName||u.email||'Client')+' a validé sa démo. Attendez le paiement client.',
+      type:'payment_needed',read:false,createdAt:FS.serverTimestamp()
+    });
+    if(_curLead){_curLead.status='payment_requested';refreshProjectStatus(_curLead);}
+    toast('✅ Démo validée ! Procédez au paiement pour recevoir votre application finale.');
+  }catch(e){toast('Erreur: '+e.message,'err');}
+}
+async function approveFinal(msgId,leadId){
+  const u=auth.currentUser;if(!u)return;
+  try{
+    await db.collection('messages').doc(msgId).update({approvedByClient:true,approvedAt:FS.serverTimestamp()});
+    await db.collection('leads').doc(leadId).update({status:'closed',clientReceivedAt:FS.serverTimestamp()});
+    toast('✅ Application confirmée ! Merci de votre confiance.');
+  }catch(e){toast('Erreur','err');}
+}
+
+/* ── Send message ── */
+async function sendMsg(){
+  const u=auth.currentUser;if(!u||!_curLeadId)return;
+  const text=$('chatInput').value.trim();if(!text)return;
+  $('chatInput').value='';$('chatInput').style.height='auto';
+  try{await db.collection('messages').add({leadId:_curLeadId,userId:u.uid,from:'client',type:'text',text,createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false});}
+  catch(e){toast('Erreur envoi','err');$('chatInput').value=text;}
+}
+/* ── Image ── */
+async function sendImage(input){
+  const u=auth.currentUser;if(!u||!_curLeadId||!input.files[0])return;
+  const file=input.files[0];
+  if(file.size>5*1024*1024){toast('Image max 5MB','err');return;}
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{await db.collection('messages').add({leadId:_curLeadId,userId:u.uid,from:'client',type:'image',imageData:e.target.result,imageName:file.name,text:'📷 '+file.name,createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false});toast('✅ Image envoyée');}
+    catch(err){toast('Erreur','err');}
+  };
+  reader.readAsDataURL(file);input.value='';
+}
+/* ── Voice ── */
+let _mRec=null,_rChunks=[],_rTimer=null,_rSecs=0,_rStream=null;
+async function toggleVoice(){
+  if(_mRec&&_mRec.state==='recording'){_mRec.stop();return;}
+  try{
+    _rStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    _mRec=new MediaRecorder(_rStream);_rChunks=[];
+    _mRec.ondataavailable=e=>{if(e.data.size>0)_rChunks.push(e.data);};
+    _mRec.onstop=async()=>{
+      clearInterval(_rTimer);$('voiceBtn').classList.remove('rec');$('recTimer').style.display='none';
+      _rStream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(_rChunks,{type:'audio/webm'});if(blob.size<500)return;
+      const reader=new FileReader();
+      reader.onload=async e=>{
+        const u=auth.currentUser;if(!u||!_curLeadId)return;
+        try{await db.collection('messages').add({leadId:_curLeadId,userId:u.uid,from:'client',type:'voice',audioData:e.target.result,duration:_rSecs,text:'🎤 Vocal ('+_rSecs+'s)',createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false});toast('✅ Message vocal envoyé');}
+        catch(err){toast('Erreur','err');}
+      };
+      reader.readAsDataURL(blob);
+    };
+    _mRec.start();_rSecs=0;
+    $('voiceBtn').classList.add('rec');$('recTimer').style.display='inline-flex';
+    _rTimer=setInterval(()=>{_rSecs++;const m=Math.floor(_rSecs/60),s=_rSecs%60;$('recTime').textContent=m+':'+(s<10?'0':'')+s;if(_rSecs>=120)_mRec.stop();},1000);
+  }catch(e){toast('Micro non accessible','err');}
+}
+let _audCache={};
+function playVoice(id,data){if(_audCache[id]){_audCache[id].pause();delete _audCache[id];return;}const a=new Audio(data);_audCache[id]=a;a.play().catch(()=>{});a.onended=()=>delete _audCache[id];}
+
+/* ── Demo overlay ── */
+let _ovMsgId='',_ovLeadId='',_ovApproved=false;
+function openOv(url,ver,msgId,leadId,approved){
+  _ovMsgId=msgId;_ovLeadId=leadId;_ovApproved=approved;
+  $('ovVer').textContent=ver?'v'+ver:'démo';
+  $('ovFrame').src=url;
+  $('ovApprBtn').style.display=approved?'none':'inline-flex';
+  $('ovImpBtn').style.display=approved?'none':'inline-flex';
+  $('ovImproveBar').classList.remove('open');
+  $('demoOv').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function openOvImprove(url,ver,msgId,leadId){
+  openOv(url,ver,msgId,leadId,false);
+  $('ovImproveBar').classList.add('open');
+  setTimeout(()=>$('ovImpText').focus(),300);
+}
+function closeOv(){$('demoOv').classList.remove('open');$('ovFrame').src='';$('ovImproveBar').classList.remove('open');$('ovImpText').value='';document.body.style.overflow='';}
+async function approveFromOv(){closeOv();await approveDemoMsg(_ovMsgId,_ovLeadId);}
+function toggleOvImprove(){$('ovImproveBar').classList.toggle('open');if($('ovImproveBar').classList.contains('open'))$('ovImpText').focus();}
+async function sendImproveMsg(){
+  const u=auth.currentUser;if(!u||!_ovLeadId)return;
+  const text=$('ovImpText').value.trim();if(!text)return;
+  const snap=await db.collection('messages').where('leadId','==',_ovLeadId).where('from','==','client').get();
+  const modifCount=snap.docs.filter(d=>d.data().text&&d.data().text.startsWith('\uD83D\uDD27')).length;
+  if(modifCount>=3){toast('⚠️ Limite de 3 modifications atteinte.','err');return;}
+  $('ovImpText').value='';closeOv();
+  try{await db.collection('messages').add({leadId:_ovLeadId,userId:u.uid,from:'client',type:'text',text:'🔧 Modifications ('+(modifCount+1)+'/3) : '+text,createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false});toast('✅ Modifications envoyées ('+(modifCount+1)+'/3)');}
+  catch(e){toast('Erreur','err');}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv();});
+
+/* ── Payment ── */
+let _selPayMethod='';
+function selPay(el,m){document.querySelectorAll('.pay-method').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');_selPayMethod=m;}
+async function openPayOv(){
+  const lead=_curLead;if(!lead)return;
+  // Show estimated price from estimateur
+  const price=lead.estimatedPrice>0?(lead.estimatedPrice+' DT'):(PACK_PRICES[lead.pack]||'À définir');
+  $('payAmt').textContent=price;
+  // Load approved demo versions for reference
+  const demoList=$('payDemoList');
+  if(demoList){
+    try{
+      const snap=await db.collection('messages').where('leadId','==',lead.id).where('type','==','demo').where('approvedByClient','==',true).get();
+      if(snap.empty){demoList.innerHTML='<div style="font-size:.72rem;color:var(--mu)">Démo validée</div>';}
+      else{demoList.innerHTML=snap.docs.map(d=>{const m=d.data();return`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span style="font-size:.75rem;font-weight:700">✅ Version ${m.demoVersion||'—'}</span><a href="${m.demoUrl||'#'}" target="_blank" style="font-size:.7rem;color:var(--ac)">Revoir →</a></div>`;}).join('');}
+    }catch(e){if(demoList)demoList.innerHTML='';}
+  }
+  $('payOv').classList.add('open');document.body.style.overflow='hidden';
+}
+function closePayOv(){$('payOv').classList.remove('open');document.body.style.overflow='';}
+async function confirmPay(){
+  if(!_selPayMethod){toast('Choisissez un moyen de paiement','err');return;}
+  const u=auth.currentUser;if(!u||!_curLeadId)return;
+  closePayOv();
+  try{
+    const price=_curLead?.estimatedPrice>0?(_curLead.estimatedPrice+' DT'):(PACK_PRICES[_curLead?.pack]||'—');
+    await db.collection('messages').add({
+      leadId:_curLeadId,userId:u.uid,from:'client',type:'payment',
+      text:'💳 Paiement de '+price+' soumis via '+_selPayMethod+'. En attente de confirmation.',
+      payMethod:_selPayMethod,paidAmount:price,
+      createdAt:FS.serverTimestamp(),readByClient:true,readByAdmin:false
+    });
+    // Status → payment_requested (client paid, admin must confirm)
+    await db.collection('leads').doc(_curLeadId).update({
+      status:'payment_requested',payMethod:_selPayMethod,
+      clientPayedAt:FS.serverTimestamp(),paidAmount:price
+    });
+    await db.collection('notifications').add({
+      userId:'admin',leadId:_curLeadId,
+      title:'💳 Paiement de '+price+' soumis',
+      message:(u.displayName||u.email||'Client')+' a soumis un paiement de '+price+' via '+_selPayMethod+' — à confirmer.',
+      type:'payment',read:false,createdAt:FS.serverTimestamp()
+    });
+    // Keep banner visible with "en attente" message
+    if(_curLead)_curLead.status='payment_requested';
+    const payB=$('payBanner');
+    if(payB){
+      payB.classList.add('on');
+      const desc=$('pbDesc');
+      if(desc)desc.textContent='⏳ Paiement en attente de confirmation par notre équipe.';
+    }
+    toast('✅ Paiement soumis ! Notre équipe va confirmer et livrer votre application sous 24h.');
+  }catch(e){toast('Erreur','err');}
+}
+
+/* ── Sign out ── */
+function doSignOut(){
+  if(_unsubLeads)_unsubLeads();
+  if(_unsubMsgs)_unsubMsgs();
+  auth.signOut().then(()=>{showView('authView');history.replaceState({},'',location.pathname);});
+}
+
+</script>
+
+<script>
+/* ══ HIVEAPP SOUND ENGINE v4 — Ultra Light ══
+   Single ultra-fine click • No scroll sound
+   Pure Web Audio API — imperceptible but present
+════════════════════════════════════════════════ */
+(function(){
+  var ctx=null,muted=false;
+
+  function ac(){
+    if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+    if(ctx.state==='suspended')ctx.resume().catch(function(){});
+    return ctx;
+  }
+
+  /* Ultra-light single click — barely perceptible */
+  function playClick(strong){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    var vol=strong?0.045:0.025;
+    // Noise transient (mechanical tap)
+    var buf=a.createBuffer(1,Math.floor(a.sampleRate*0.035),a.sampleRate);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){
+      d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,10)*vol*8;
+    }
+    var src=a.createBufferSource();src.buffer=buf;
+    var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3500;f.Q.value=1.2;
+    var g=a.createGain();
+    src.connect(f);f.connect(g);g.connect(a.destination);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.032);
+    src.start(t);src.stop(t+0.035);
+  }
+
+  /* Notification chime (3 notes, for new message) */
+  function playNotif(){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    [880,1047,1319].forEach(function(freq,i){
+      var o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0,t+i*0.09);
+      g.gain.linearRampToValueAtTime(0.055,t+i*0.09+0.015);
+      g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.18);
+      o.start(t+i*0.09);o.stop(t+i*0.09+0.19);
+    });
+  }
+
+  /* Single confirmation tone */
+  function playSuccess(){
+    var a=ac();if(!a||muted)return;
+    var t=a.currentTime;
+    [523,659,784].forEach(function(freq,i){
+      var o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0,t+i*0.06);
+      g.gain.linearRampToValueAtTime(0.06,t+i*0.06+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+i*0.06+0.25);
+      o.start(t+i*0.06);o.stop(t+i*0.06+0.26);
+    });
+  }
+
+  /* Click listener — ALL clickable elements */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button,a[href],.filter-btn,.fb,.nav-tab,.tab,.pack,.proj-item,.client-item,.pay-method,.app-card,.sb-item,.demo-item');
+    if(!t||t.id==='soundToggle')return;
+    var txt=(t.textContent||'').toLowerCase();
+    var isStrong=txt.match(/confirm|valid|envo|payer|créer|démarrer|commencer|obtenir|lancer/);
+    if(isStrong)playSuccess();
+    else playClick(false);
+  },{passive:true});
+
+  /* Public API */
+  window.HiveSound={click:playClick,notif:playNotif,success:playSuccess,
+    mute:function(){muted=true;},unmute:function(){muted=false;},
+    toggle:function(){muted=!muted;return !muted;}};
+  window.BizSound=window.HiveSound;
+
+  /* Auto-unlock AudioContext on first interaction */
+  document.addEventListener('click',function(){ac();},{once:true,passive:true});
+})();
+</script>
+
+<!-- PWA INSTALL BANNER -->
+<div id="pwaInstallBanner">
+  <div class="pwa-icon"><i class="ph-bold ph-lightning"></i></div>
+  <div class="pwa-info">
+    <div class="pwa-title">Installer HiveApp</div>
+    <div class="pwa-sub">Accès rapide + notifications</div>
+  </div>
+  <button class="pwa-install-btn" onclick="installPWA()">Installer</button>
+  <button class="pwa-dismiss" onclick="dismissPWA()"><i class="ph-bold ph-x"></i></button>
+</div>
+<!-- NOTIF BADGE -->
+<div id="notifBadge" class="notif-badge">
+  <div class="notif-dot"></div>
+  <div class="notif-text"></div>
+  <button onclick="this.parentElement.classList.remove('show')" style="background:none;border:none;color:var(--mu);cursor:pointer;padding:0;width:18px;height:18px;flex-shrink:0"><i class="ph-bold ph-x"></i></button>
+</div>
+<script>
+/* ══ PWA SERVICE WORKER + INSTALL ══ */
+(function(){
+  // Register service worker
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').then(function(reg){
+        console.log('SW registered:', reg.scope);
+      }).catch(function(e){console.warn('SW failed:', e);});
+    });
+  }
+
+  // Install prompt
+  var _installEvt = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    _installEvt = e;
+    // Show after 3s if not dismissed
+    setTimeout(function(){
+      if(!localStorage.getItem('pwa_dismissed')){
+        var banner = document.getElementById('pwaInstallBanner');
+        if(banner) banner.classList.add('show');
+      }
+    }, 3000);
+  });
+
+  window.installPWA = function(){
+    if(!_installEvt) return;
+    _installEvt.prompt();
+    _installEvt.userChoice.then(function(r){
+      if(r.outcome === 'accepted') localStorage.setItem('pwa_installed','1');
+      dismissPWA();
+    });
+  };
+
+  window.dismissPWA = function(){
+    var banner = document.getElementById('pwaInstallBanner');
+    if(banner) banner.classList.remove('show');
+    localStorage.setItem('pwa_dismissed','1');
+  };
+
+  // Visual notification banner (for new messages via Firestore)
+  window.showNotifBanner = function(title, body){
+    // Sound
+    if(window.HiveSound) window.HiveSound.notif();
+    // Visual badge
+    var nb = document.getElementById('notifBadge');
+    if(nb){
+      var nt = nb.querySelector('.notif-text');
+      if(nt) nt.innerHTML = '<strong>' + (title||'Nouveau message') + '</strong><br>' + (body||'');
+      nb.classList.add('show');
+      setTimeout(function(){ nb.classList.remove('show'); }, 5000);
+    }
+    // Browser notification (if permission granted)
+    if(Notification && Notification.permission === 'granted'){
+      try{ new Notification(title||'HiveApp', {body: body||'', icon: '/favicon.ico'}); }catch(e){}
+    }
+  };
+
+  // Request notification permission
+  window.requestNotifPermission = function(){
+    if(Notification && Notification.permission === 'default'){
+      Notification.requestPermission().then(function(p){
+        if(p === 'granted') console.log('Notifications autorisées');
+      });
+    }
+  };
+
+  // Auto-request on first interaction
+  document.addEventListener('click', function(){
+    if(Notification && Notification.permission === 'default'){
+      Notification.requestPermission();
+    }
+  }, {once: true, passive: true});
+})();
+</script>
+</body>
+</html>

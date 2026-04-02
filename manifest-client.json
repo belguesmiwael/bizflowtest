@@ -1,0 +1,20 @@
+{
+  "name": "HiveApp — Mon Espace",
+  "short_name": "HiveApp",
+  "description": "Votre espace client HiveApp — Suivez votre application sur mesure",
+  "start_url": "/client.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#03030d",
+  "theme_color": "#5c8eff",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%235c8eff'/><text y='70' x='15' font-size='60'>⚡</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["business", "productivity"]
+}
