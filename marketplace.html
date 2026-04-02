@@ -1205,6 +1205,271 @@ select:focus {
 
 
 </style>
+
+<style id="hiveapp-shimmer">
+/* ════════════════════════════════════════════════════════
+   HIVEAPP BRAND-SHIMMER — Complete Fix v2
+   
+   Root causes fixed:
+   1. display:inline-block required for background-clip:text
+   2. will-change:background-position for GPU acceleration
+   3. No conflicting color/fill rules
+   4. background-size:300% with position animation
+   5. Stat IDs targeted directly with !important chain broken
+════════════════════════════════════════════════════════ */
+
+/* ── KEYFRAME (re-declared with authority) ─────────── */
+@keyframes brand-shimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes brand-shimmer-fast {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ── UTILITY CLASS — apply anywhere ─────────────────── */
+.hive-shimmer {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 18%,
+    #ff5f9e 36%,
+    #c084fc 54%,
+    #6c8fff 72%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── HERO HEADLINE GRAD ───────────────────────────────
+   The single most visible shimmer — hero h1 keyword
+──────────────────────────────────────────────────── */
+.grad,
+span.grad {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 18%,
+    #ff5f9e 36%,
+    #c084fc 54%,
+    #6c8fff 72%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-style: normal !important;
+}
+
+/* ── PRICE DISPLAYS — gold-to-orange ────────────────── */
+.pa-price,
+.ac-price,
+.plan-price,
+.lc-val,
+.pack-setup,
+.setup,
+.price-result {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ffaa00 40%,
+    #ff9500 60%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* ── STAT VALUES (IDs — injected by JS) ──────────────
+   JS sets textContent, which resets inline styles.
+   Solution: target the parent container instead
+   and use a CSS counter overlay trick.
+──────────────────────────────────────────────────── */
+.stat-card .stat-val,
+.stat-card .stat-num,
+.stats-row .stat-val,
+.stats-row .stat-num {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 25%,
+    #ffffff 50%,
+    #ff9500 75%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 3.5s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* Direct ID targeting for admin stats */
+#stTotal, #stNew, #stDemo, #stValidated, #stConv,
+#st2Total, #st2New, #st2Demo, #st2Val, #st2Conv,
+#mpTotal, #mpActive, #mpSold,
+#payConfirmed, #payPending {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 25%,
+    #ffffff 50%,
+    #ff9500 75%,
+    #ffd600 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: brand-shimmer 3.5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* payTotal needs special treatment — has DT suffix */
+#payTotal {
+  display: inline-block !important;
+  background: linear-gradient(90deg, #34d399 0%, #6c8fff 50%, #34d399 100%) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── MARKETPLACE PRICE ELEMENTS ──────────────────── */
+#ovPrice, #cfmPrice {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 30%,
+    #ff5f9e 60%,
+    #ffd600 100%
+  ) !important;
+  background-size: 250% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 4s ease-in-out infinite !important;
+  will-change: background-position !important;
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+}
+
+/* ── CTA BUTTON SWEEP ────────────────────────────────
+   The shimmer sweep on buttons (white flash across)
+   Requires: position:relative + overflow:hidden
+──────────────────────────────────────────────────── */
+.nav-cta,
+.cta-btn,
+.btn-primary,
+.btn-hive,
+.shimmer-btn,
+.btn-ov-buy,
+.btn-confirm-buy,
+.pwa-install-btn,
+.add-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+
+.nav-cta::before,
+.cta-btn::before,
+.btn-primary::before,
+.btn-hive::before,
+.btn-ov-buy::before,
+.btn-confirm-buy::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -100% !important;
+  width: 60% !important;
+  height: 100% !important;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255,255,255,.45) 50%,
+    transparent 100%
+  ) !important;
+  animation: btn-sweep 3.5s ease-in-out infinite !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+@keyframes btn-sweep {
+  0%   { left: -100%; opacity: 0; }
+  15%  { opacity: 1; }
+  50%  { left: 140%; opacity: 1; }
+  51%  { opacity: 0; }
+  100% { left: 140%; opacity: 0; }
+}
+
+/* ── ESTIMATEUR HEADLINE ──────────────────────────── */
+.est-invest, em.grad {
+  display: inline-block !important;
+  background: linear-gradient(
+    90deg,
+    #ffd600 0%,
+    #ff9500 20%,
+    #ff5f9e 40%,
+    #a855f7 60%,
+    #6c8fff 80%,
+    #ffd600 100%
+  ) !important;
+  background-size: 300% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-style: normal !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+/* ── SIDEBAR ACTIVE LABEL ─────────────────────────── */
+.sb-item.active .sb-label {
+  background: linear-gradient(90deg, #ffd600, #ff9500, #6c8fff) !important;
+  background-size: 200% 100% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: brand-shimmer 5s ease-in-out infinite !important;
+  will-change: background-position !important;
+}
+
+
+</style>
 </head>
 <body>
 <div class="glow-line"></div><div class="dot-grid"></div>
@@ -1223,7 +1488,7 @@ select:focus {
 <!-- HERO -->
 <div class="hero" style="text-align:center;padding:60px 5vw 32px">
   <div class="hero-label">🏪 Applications partenaires — prêtes à déployer</div>
-  <h1 style="margin-top:12px;font-family:var(--font-display);font-weight:900;letter-spacing:-.04em">Des apps déjà créées,<br><span style="background:linear-gradient(135deg,#ffd600,#ff9500,#ff5f9e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">prêtes à adapter</span></h1>
+  <h1 style="margin-top:12px;font-family:var(--font-display);font-weight:900;letter-spacing:-.04em">Des apps déjà créées,<br><span class="grad">prêtes à adapter</span></h1>
   <p>Achetez une app partenaire et nous l'adaptons à votre business en 48h — à prix réduit.</p>
 </div>
 
@@ -1279,7 +1544,17 @@ select:focus {
     <span class="confirm-icon" id="cfmIcon">📱</span>
     <div class="confirm-app-name" id="cfmName"></div>
     <div class="confirm-price" id="cfmPrice"></div>
-    <div class="confirm-desc">Nous adapterons cette application à votre busi
+    <div class="confirm-desc">Nous adapterons cette application à votre business en <strong>48h</strong>. Vous serez contacté après votre inscription.</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-buy" onclick="proceedToBuy()"><i class="ph-bold ph-rocket-launch"></i> Obtenir cette app</button>
+      <button class="btn-confirm-cancel" onclick="closeConfirmModal()">Continuer à tester</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
 /* ══ FIREBASE + MARKETPLACE ══ */
 const FC={apiKey:"AIzaSyC3bwhZRIksakjHjmJ1j_baBJjFV3GLG7k",authDomain:"bizflow-5b1e2.firebaseapp.com",projectId:"bizflow-5b1e2",storageBucket:"bizflow-5b1e2.firebasestorage.app",messagingSenderId:"788764741062",appId:"1:788764741062:web:0353d4bac230a3e22b36c7"};
 firebase.initializeApp(FC);
@@ -1296,27 +1571,45 @@ applyT(localStorage.getItem('bzt')||'dark');
 var _allApps=[], _curFilter='all', _curAppData=null, _trialValidated=false;
 
 /* ── Load apps from Firestore ── */
-// Load ALL apps then filter active client-side (avoids composite index)
+// ── Load apps from Firestore (no index required) ──
+var _firestoreLoaded=false;
 db.collection('marketplace_apps')
-  .onSnapshot(snap=>{
-    const all=[...snap.docs].map(d=>{
-      const data=d.data();
-      return {id:d.id,...data,src:data.demoUrl||data.src||''};
+  .onSnapshot(function(snap){
+    _firestoreLoaded=true;
+    var all=snap.docs.map(function(d){
+      var data=d.data();
+      return Object.assign({id:d.id},data,{src:data.demoUrl||data.src||''});
     });
-    // Filter active, sort by createdAt desc
-    _allApps=all
-      .filter(a=>a.active!==false)
-      .sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-    // Show static apps too if Firestore empty
-    if(!_allApps.length) _allApps=STATIC_APPS;
+    // Include apps where active is true OR undefined — exclude only explicitly false
+    _allApps=all.filter(function(a){return a.active!==false;});
+    _allApps.sort(function(a,b){
+      var ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+      var tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+      return tb-ta;
+    });
+    if(!_allApps.length){_allApps=STATIC_APPS;}
     renderGrid();
-  },e=>{
-    console.warn('Firestore load failed, using static:', e);
+  },function(e){
+    console.warn('Firestore error:',e.code, e.message);
+    // Show Firestore error in grid
+    var grid=document.getElementById('marketGrid');
+    if(e.code==='permission-denied'){
+      if(grid) grid.innerHTML='<div class="market-empty" style="color:var(--red)"><div style="font-size:2rem;margin-bottom:8px">🔒</div><div style="font-weight:700;margin-bottom:6px">Permissions Firestore insuffisantes</div><div style="font-size:.75rem;color:var(--mu)">Allez dans Firebase Console → Firestore → Rules<br>et autorisez la collection marketplace_apps</div></div>';
+    }
     _allApps=STATIC_APPS;
     renderGrid();
   });
 
-/* ── Static fallback apps ── */
+// Fallback: show static apps after 3.5s if Firestore hasn't responded
+setTimeout(function(){
+  // Only use static fallback if Firestore never responded at all
+  if(!_firestoreLoaded){
+    console.log('Marketplace: Firestore timeout — using static apps');
+    _allApps=STATIC_APPS;
+    renderGrid();
+  }
+},3500);
+
 const STATIC_APPS=[
   {id:'s1',icon:'☕',name:'App Café & Restaurant',description:'Gestion complète : commandes par table, caisse, employés, stock produits, rapports journaliers.',tags:['Commandes','Caisse','Employés','Stock'],price:'299 DT',origPrice:'450 DT',src:'cafe.html',demoUrl:'cafe.html',category:'cafe',partner:'Café Beb Lmdina',active:true},
   {id:'s2',icon:'🔄',name:'App Grossiste / Recharge',description:'Gestion stock recharges téléphoniques, crédits clients, historique commandes, rapports.',tags:['Stock','Crédits','Clients','Rapports'],price:'349 DT',origPrice:'520 DT',src:'grossiste.html',demoUrl:'grossiste.html',category:'commerce',partner:'RechargeHub TN',active:true},
@@ -1336,9 +1629,13 @@ function filterApps(cat,btn){
 
 function renderGrid(){
   const grid=document.getElementById('marketGrid');
-  const filtered=_allApps.filter(a=>_curFilter==='all'||a.category===_curFilter||a.cat===_curFilter);
+  let filtered=_allApps.filter(a=>_curFilter==='all'||a.category===_curFilter||a.cat===_curFilter);
   if(!filtered.length){
-    grid.innerHTML='<div class="market-empty"><div style="font-size:2.5rem;margin-bottom:10px">🔍</div>Aucune application dans cette catégorie.</div>';
+    if(_curFilter!=='all'){
+      grid.innerHTML='<div class="market-empty"><div style="font-size:2.5rem;margin-bottom:10px">🔍</div>Aucune application dans cette catégorie.</div>';
+    } else {
+      grid.innerHTML='<div class="market-empty"><div style="font-size:2.5rem;margin-bottom:10px">📭</div>Aucune application disponible pour le moment.</div>';
+    }
     return;
   }
   grid.innerHTML=filtered.map(a=>`
@@ -1453,14 +1750,6 @@ function toast(msg,type){
   t.textContent=msg;t.className='toast '+(type||'suc')+' on';
   setTimeout(()=>t.className='toast',2800);
 }
-clientY;},{passive:true});
-document.addEventListener('touchend',e=>{
-  const dy=e.changedTouches[0].clientY-_touchY0;
-  if(dy>80){
-    if(document.getElementById('demoOv').classList.contains('open'))closeDemoOv();
-    if(document.getElementById('confirmModal').classList.contains('open'))closeConfirmModal();
-  }
-},{passive:true});
 
 // Helper toast
 function toast(msg,type){
@@ -1550,22 +1839,8 @@ function toast(msg,type){
     toggle:function(){muted=!muted;return !muted;}};
   window.BizSound=window.HiveSound;
 
-  /* Mute button */
-  window.addEventListener('DOMContentLoaded',function(){
-    var btn=document.createElement('button');
-    btn.id='soundToggle';
-    btn.innerHTML='<i class="ph-bold ph-speaker-simple-high"></i>';
-    btn.title='Son';
-    btn.style.cssText='position:fixed;bottom:18px;right:18px;z-index:9999;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(7,7,26,.8);color:rgba(255,255,255,.5);font-size:.88rem;cursor:pointer;backdrop-filter:blur(12px);transition:all .2s;display:flex;align-items:center;justify-content:center;padding:0';
-    btn.addEventListener('click',function(e){
-      e.stopPropagation();
-      var on=window.HiveSound.toggle();
-      btn.innerHTML=on?'<i class="ph-bold ph-speaker-simple-high"></i>':'<i class="ph-bold ph-speaker-simple-slash"></i>';
-      btn.style.color=on?'rgba(255,255,255,.5)':'rgba(255,255,255,.2)';
-    });
-    document.body.appendChild(btn);
-    document.body.addEventListener('click',function(){ac();},{once:true,passive:true});
-  });
+  /* Auto-unlock AudioContext on first interaction */
+  document.addEventListener('click',function(){ac();},{once:true,passive:true});
 })();
 </script>
 </body>
